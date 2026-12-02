@@ -13,4 +13,4 @@ jobs:
       - run: |
           while read nom url; do [ -n "$nom" ] && curl -sL -o "$nom" "$url"; done < clips.txt
           git config user.name "Scolaris"; git config user.email "scolarisguinee@gmail.com"
-          git add *.mp4 && git commit -m "Clips 3D téléchargés" && git push
+          git add -A && git commit -m "Médias téléchargés" && git push

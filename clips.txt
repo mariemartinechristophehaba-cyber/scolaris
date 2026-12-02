@@ -1,2 +1,10 @@
-ia-a.mp4 https://videogen.vidiq.com/1103aa69-d999-4f86-b208-7d9ba1542d18/28731e55-79d3-4add-984e-cfbed4da6c32_minimax-467587596628299_4cf9d64d-ccf2-48b9-9d04-043d5b9efa16.mp4
-ia-b.mp4 https://videogen.vidiq.com/1103aa69-d999-4f86-b208-7d9ba1542d18/08a43f56-8f91-44dd-9431-3f300c45b8d8_minimax-467587760378116_dc9f2346-c21e-4b5e-b1d9-c3816d6a8ec3.mp4
+s13-i1.jpg https://ai-thumbnails.s3.amazonaws.com/editor/1103aa69-d999-4f86-b208-7d9ba1542d18/96ee7737-e11c-42e0-b627-de6098701592.jpeg
+s13-i2.jpg https://ai-thumbnails.s3.amazonaws.com/editor/1103aa69-d999-4f86-b208-7d9ba1542d18/bc572860-0d0f-4b22-8aae-87e5d72f11e0.jpeg
+s13-i3.jpg https://ai-thumbnails.s3.amazonaws.com/editor/1103aa69-d999-4f86-b208-7d9ba1542d18/a3158ecd-db62-4e7a-ac41-bf45de0fe836.jpeg
+s13-i4.jpg https://ai-thumbnails.s3.amazonaws.com/editor/1103aa69-d999-4f86-b208-7d9ba1542d18/e006a6f7-759f-451f-9da8-85737ca09481.jpeg
+s13-i5.jpg https://ai-thumbnails.s3.amazonaws.com/editor/1103aa69-d999-4f86-b208-7d9ba1542d18/628dc0c4-1c6f-417e-a067-7098e1bc2d18.jpeg
+s13-i6.jpg https://ai-thumbnails.s3.amazonaws.com/editor/1103aa69-d999-4f86-b208-7d9ba1542d18/ab816a8d-33b1-44bf-820b-af4d751d0cb0.jpeg
+s13-i7.jpg https://ai-thumbnails.s3.amazonaws.com/editor/1103aa69-d999-4f86-b208-7d9ba1542d18/75aa58a5-af7a-448b-b246-c41f2b2775aa.jpeg
+s13-c1.mp4 https://videogen.vidiq.com/1103aa69-d999-4f86-b208-7d9ba1542d18/42b2f8fe-02b9-4574-8e54-21c6a4d8d389_minimax-469761553891654_8a41fe1f-c9ff-43b5-ab55-68bc6442624e.mp4
+s13-c2.mp4 https://videogen.vidiq.com/1103aa69-d999-4f86-b208-7d9ba1542d18/d779bb84-237f-40e9-a281-0b2680647ea1_minimax-469760401211756_2bbaec37-98e5-4e05-852f-145ce81688d6.mp4
+s13-c3.mp4 https://videogen.vidiq.com/1103aa69-d999-4f86-b208-7d9ba1542d18/95fb5f1f-67c1-4481-9892-9c8564e4abc0_minimax-469760949235926_8f99237b-05ae-44a8-a0e5-37eeb723eb98.mp4

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { PiCakeFill, PiNotebookFill, PiTrendDownBold, PiTrendUpBold, PiWarningCircleFill, PiArrowDownBold, PiArrowUpBold, PiCaretLeftBold, PiCaretRightBold, PiCheckBold, PiPencilSimpleDuotone, PiPlusBold, PiPrinterDuotone, PiTrashDuotone } from 'react-icons/pi';
+import { PiCakeFill, PiNotebookFill, PiTrendDownBold, PiTrendUpBold, PiWarningCircleFill, PiArrowDownBold, PiArrowUpBold, PiCaretLeftBold, PiCaretRightBold, PiCheckBold, PiGearSixDuotone, PiPencilSimpleDuotone, PiPlusBold, PiPrinterDuotone, PiTrashDuotone } from 'react-icons/pi';
 import { db, getSession } from './api';
 import { dateFr, nb } from './lib';
 import { Carte, Entete, LogoEcole, Photo, Qr, fonctionDe, logoUrl, nomP, useEleves, useImpression, usePhotos } from './personnel';
@@ -27,8 +27,20 @@ function moisCourant(l: { cle: string }[]) {
   return l.find((x) => x.cle === c)?.cle || (l.length ? (c < l[0].cle ? l[0].cle : l[l.length - 1].cle) : '');
 }
 const estSecondaire = (nom: string) => /\b(7|8|9|10|11|12)\s*e|terminale|seconde|premi[eè]re|coll[eè]ge|lyc[eé]e/i.test(nom);
-const MAT_PRIM: [string, number][] = [['Français', 2], ['Calcul', 2], ['Sciences', 1], ['Histoire-Géographie', 1], ['Éducation civique', 1], ['Dictée', 1]];
+const estMaternelle = (nom: string) => /mat[ae]?rn|martenel|section|pr[ée]-?scolaire|cr[eè]che|jardin|\b(ps|ms|gs)\b/i.test(nom);
+// Listes de départ (modifiables) : maternelle et primaire guinéens
+const MAT_MAT: [string, number][] = [['Langage', 1], ['Graphisme', 1], ['Coloriage', 1], ['Dessin', 1], ['Pré-mathématiques', 1], ['Récitation - Chant', 1], ['Morale', 1], ['Éveil', 1]];
+const MAT_PRIM: [string, number][] = [['Lecture', 1], ['Langage', 1], ['Écriture', 1], ['Dictée - Questions', 2], ['Mathématiques', 2], ['Sciences - Technologies', 1], ['Histoire', 1], ['Géographie', 1], ['Instruction civique', 1], ['Dessin', 1], ['Récitation - Chant', 1]];
 const MAT_SEC: [string, number][] = [['Français', 3], ['Mathématiques', 3], ['Anglais', 2], ['Physique-Chimie', 2], ['SVT', 2], ['Histoire-Géographie', 2], ['ECM', 1], ['EPS', 1]];
+const niveauDe = (nom: string) => estSecondaire(nom) ? 'sec' : estMaternelle(nom) ? 'mat' : 'prim';
+const LISTE = { mat: MAT_MAT, prim: MAT_PRIM, sec: MAT_SEC };
+const NOM_NIV = { mat: 'de la maternelle', prim: 'du primaire', sec: 'du collège' };
+// Raccourcis « ajout rapide » : un clic ajoute la matière, rien n'est imposé
+const RAPIDE = {
+  mat: ['Langage', 'Graphisme', 'Coloriage', 'Dessin', 'Morale', 'Éveil', 'Pré-mathématiques', 'Logico-mathématiques', 'Pré-lecture', 'Récitation - Chant', 'Comptine', 'Motricité', 'Éducation physique'],
+  prim: ['Lecture', 'Langage', 'Écriture', 'Dictée', 'Mathématiques', 'Calcul', 'Sciences - Technologies', 'Histoire', 'Géographie', 'Instruction civique', 'Dessin', 'Récitation - Chant', 'Anglais', 'Arabe', 'Éducation physique'],
+  sec: ['Français', 'Mathématiques', 'Anglais', 'Physique-Chimie', 'SVT', 'Histoire-Géographie', 'ECM', 'EPS', 'Philosophie', 'Arabe', 'Informatique'],
+};
 // Mention selon la moyenne (barème sur 10 ou sur 20)
 export function mention(m: number, sur: number) {
   const r = m / sur;
@@ -88,21 +100,43 @@ function useChoix(annee: any) {
 }
 
 // ---------------------------------------------------------------- Notes mensuelles
-function Matieres({ classe, c, mat, fermer, fini }: any) {
-  const { eid } = useApp(); const e = useEnvoi();
-  const [l, setL] = useState<any[]>(() => mat.length ? mat.map((m: any) => ({ ...m })) : (estSecondaire(c?.nom || '') ? MAT_SEC : MAT_PRIM).map(([nom, coef], i) => ({ nom, coef, sur: estSecondaire(c?.nom || '') ? 20 : 10, ordre: i })));
-  const sur = l[0]?.sur || (estSecondaire(c?.nom || '') ? 20 : 10);
-  const enr = (x: any) => { x.preventDefault(); if (l.some((m) => !String(m.nom).trim())) return e.setE('Donnez un nom à chaque matière'); if (new Set(l.map((m) => m.nom.trim().toLowerCase())).size !== l.length) return e.setE('Deux matières ont le même nom');
+function Matieres({ classe, c, mat, classes, fermer, fini }: any) {
+  const e = useEnvoi(); const niv = niveauDe(c?.nom || ''); const sur0 = niv === 'sec' ? 20 : 10;
+  const depart = (src: [string, number][]) => src.map(([nom, coef], i) => ({ nom, coef, sur: sur0, ordre: i }));
+  // première fois : l'école choisit comment commencer (rien n'est imposé)
+  const [etape, setEtape] = useState<'choix' | 'liste'>(mat.length ? 'liste' : 'choix'); const [mode, setMode] = useState('vide'); const [src, setSrc] = useState('');
+  const [l, setL] = useState<any[]>(() => mat.map((m: any) => ({ ...m })));
+  const autres = (classes || []).filter((k: any) => k.id !== classe);
+  const sur = l[0]?.sur || sur0;
+  const continuer = () => e.envoyer(async () => {
+    if (mode === 'vide') setL([{ nom: '', coef: 1, sur: sur0, ordre: 0 }]);
+    else if (mode === 'liste') setL(depart(LISTE[niv]));
+    else { if (!src) throw new Error('Choisissez la classe à copier'); const m = await db.get(`matieres?classe_id=eq.${src}&select=nom,coef,sur,ordre&order=ordre,nom`); if (!m.length) throw new Error("Cette classe n'a pas encore de matières"); setL(m.map((x: any) => ({ nom: x.nom, coef: Number(x.coef), sur: x.sur, ordre: x.ordre }))); }
+    setEtape('liste');
+  });
+  const ajoute = (nom: string) => { const vide = l.findIndex((m) => !String(m.nom).trim()); if (vide >= 0) setL(l.map((m, j) => j === vide ? { ...m, nom } : m)); else setL([...l, { nom, coef: 1, sur, ordre: l.length }]); };
+  const deja = new Set(l.map((m) => String(m.nom).trim().toLowerCase()));
+  const enr = (x: any) => { x.preventDefault(); const ll = l.filter((m) => String(m.nom).trim() || l.length === 1); if (!ll.length || ll.some((m) => !String(m.nom).trim())) return e.setE('Écrivez au moins une matière'); if (new Set(ll.map((m) => m.nom.trim().toLowerCase())).size !== ll.length) return e.setE('Deux matières ont le même nom');
     e.envoyer(async () => {
       // tout en une fois côté serveur : on peut renommer ou échanger des matières sans conflit de nom
-      await db.rpc('matieres_enregistrer', { p_classe: classe, p_sur: sur, p_liste: l.map((m) => ({ id: m.id || null, nom: m.nom.trim(), coef: Number(m.coef) || 1 })) });
+      await db.rpc('matieres_enregistrer', { p_classe: classe, p_sur: sur, p_liste: ll.map((m) => ({ id: m.id || null, nom: m.nom.trim(), coef: Number(m.coef) || 1 })) });
       fini();
     }); };
+  if (etape === 'choix') return <Modale titre={`Matières de ${c?.nom || 'la classe'}`} fermer={fermer}><div className="form-mat">
+    <p><b>Comment voulez-vous commencer ?</b></p>
+    <div className="opt-mat" role="radiogroup">
+      {([['vide', 'Je crée ma liste moi-même', "Vous écrivez vos matières, avec les coefficients de votre école."], ['liste', 'Partir d\'une liste proposée', `Une liste de départ ${NOM_NIV[niv]}, que vous pouvez entièrement modifier.`], ...(autres.length ? [['copie', "Copier les matières d'une autre classe", 'Reprendre la liste d\'une classe déjà configurée.']] : [])] as string[][]).map(([k, t, d]) => <button type="button" key={k} role="radio" aria-checked={mode === k} className={mode === k ? 'on' : ''} onClick={() => setMode(k)}><i aria-hidden="true" /><span><b>{t}</b><small>{d}</small></span></button>)}
+    </div>
+    {mode === 'copie' && <label className="champ"><span>Classe à copier</span><select value={src} onChange={(x) => setSrc(x.target.value)}><option value="">Choisir…</option>{autres.map((k: any) => <option key={k.id} value={k.id}>{k.nom}</option>)}</select></label>}
+    <Erreur t={e.erreur} /><button type="button" className="btn plein" onClick={continuer} disabled={e.occupe}>Continuer</button>
+    <p className="note centre">Rien n'est imposé : vous pourrez tout changer plus tard.</p>
+  </div></Modale>;
   return <Modale titre={`Matières de ${c?.nom || 'la classe'}`} fermer={fermer}><form onSubmit={enr} className="form-mat">
-    <p className="note">Les moyennes et les rangs sont calculés avec ces coefficients.</p>
+    <p className="note">Écrivez vos matières comme dans votre école. Les moyennes et les rangs sont calculés avec ces coefficients.</p>
     <div className="seg-cat" role="radiogroup" aria-label="Barème">{[10, 20].map((s) => <button type="button" key={s} role="radio" aria-checked={sur === s} className={sur === s ? 'on' : ''} onClick={() => setL(l.map((m) => ({ ...m, sur: s })))}>Notes sur {s}</button>)}</div>
-    <div className="mat-l">{l.map((m, i) => <div key={i} className="mat-r"><input value={m.nom} placeholder="Matière" aria-label="Matière" onChange={(x) => setL(l.map((y, j) => j === i ? { ...y, nom: x.target.value } : y))} /><label><small>Coef.</small><input inputMode="decimal" value={m.coef} aria-label="Coefficient" onChange={(x) => setL(l.map((y, j) => j === i ? { ...y, coef: x.target.value.replace(',', '.') } : y))} /></label><button type="button" className="btn-ic" aria-label="Retirer la matière" onClick={() => setL(l.filter((_, j) => j !== i))}><PiTrashDuotone /></button></div>)}</div>
+    <div className="mat-l">{l.map((m, i) => <div key={i} className="mat-r"><input value={m.nom} placeholder="Nom de la matière" aria-label="Matière" autoFocus={!m.nom && i === l.length - 1} onChange={(x) => setL(l.map((y, j) => j === i ? { ...y, nom: x.target.value } : y))} /><label><small>Coef.</small><input inputMode="decimal" value={m.coef} aria-label="Coefficient" onChange={(x) => setL(l.map((y, j) => j === i ? { ...y, coef: x.target.value.replace(',', '.') } : y))} /></label><button type="button" className="btn-ic" aria-label="Retirer la matière" onClick={() => setL(l.filter((_, j) => j !== i))}><PiTrashDuotone /></button></div>)}</div>
     <button type="button" className="btn contour mini" onClick={() => setL([...l, { nom: '', coef: 1, sur, ordre: l.length }])}><PiPlusBold />Ajouter une matière</button>
+    <div className="rapide"><small>Ajout rapide · un clic pour ajouter</small><div>{RAPIDE[niv].filter((n) => !deja.has(n.toLowerCase())).map((n) => <button type="button" key={n} onClick={() => ajoute(n)}>+ {n}</button>)}</div></div>
     {mat.length > 0 && <p className="note">Retirer une matière efface aussi ses notes.</p>}
     <Erreur t={e.erreur} /><button className="btn plein" disabled={e.occupe}><PiCheckBold />{e.occupe ? 'Enregistrement…' : 'Enregistrer les matières'}</button>
   </form></Modale>;
@@ -147,12 +181,12 @@ export function NotesMensuelles() {
     <tbody>{cl.lignes.map((l: any) => { const mn = mention(l.moy, cl.sur); const dv = l.prec != null ? l.moy - l.prec : null; return <tr key={l.e.id}><td><Rang r={l.rang} />{l.exaequo && <small className="exa">ex æquo</small>}</td><td className="g"><span className="nom-n"><Init e={l.e} />{l.e.nom} {l.e.prenom}</span></td>
       {matieres.map((m) => <td key={m.id}><span className="nt">{l.notes[m.id] != null ? court(l.notes[m.id]) : '—'}</span></td>)}<td><b className="moy">{dec(l.moy)}</b></td><td><span className={`ment m-${mn.c}`}>{mn.t}</span></td>
       {s.prec && <td>{dv == null ? <span className="gris">—</span> : <span className={dv >= 0 ? 'hausse' : 'baisse'}>{dv >= 0 ? <PiArrowUpBold aria-hidden="true" /> : <PiArrowDownBold aria-hidden="true" />}{dv >= 0 ? '+' : '−'}{dec(Math.abs(dv))}</span>}</td>}</tr>; })}</tbody></table>;
-  const actions = <>{peutNote && matieres.length > 0 && <button className="btn contour" onClick={() => setSaisie(true)}><PiPencilSimpleDuotone aria-hidden="true" />Saisir les notes</button>}{cl?.lignes.length ? <button className="btn plein" onClick={() => setImp(true)}><PiPrinterDuotone aria-hidden="true" />Imprimer le classement</button> : null}</>;
+  const actions = <>{peutNote && matieres.length > 0 && <button className="btn contour" onClick={() => setSaisie(true)}><PiPencilSimpleDuotone aria-hidden="true" />Saisir les notes</button>}{peutMat && matieres.length > 0 && <button className="btn contour" onClick={() => setMat(true)}><PiGearSixDuotone aria-hidden="true" />Les matières</button>}{cl?.lignes.length ? <button className="btn plein" onClick={() => setImp(true)}><PiPrinterDuotone aria-hidden="true" />Imprimer le classement</button> : null}</>;
   return <>
     <Entete t="Notes mensuelles" sous={pc ? 'Classement automatique par ordre de mérite : moyennes avec coefficients, rangs et ex æquo calculés par Scolaris.' : ''} action={pc && actions}>{!pc && s.d?.classes?.length > 0 && <Selecteurs classes={s.d.classes} par={s.d.par} classe={s.classe} setCl={s.setCl} mois={s.mois} setMois={s.setMois} liste={s.liste} avecNotes={avec} compte={false} />}</Entete>
     <Etat q={s.q}>{() => !s.d.classes.length ? <section className="carte"><Vide t="Créez d'abord vos classes dans « Classes »." /></section> : <>
       {pc && <Selecteurs classes={s.d.classes} par={s.d.par} classe={s.classe} setCl={s.setCl} mois={s.mois} setMois={s.setMois} liste={s.liste} avecNotes={avec} />}
-      <Etat q={cq}>{() => matieres.length === 0 ? <section className="carte vide-mat"><h3>Matières de {s.c?.nom}</h3><p>Pour calculer les moyennes, Scolaris a besoin des matières et de leurs coefficients. Nous avons préparé la liste habituelle {estSecondaire(s.c?.nom || '') ? 'du collège' : 'du primaire'} : vous pouvez la modifier.</p>{peutMat ? <button className="btn plein" onClick={() => setMat(true)}>Voir et valider les matières</button> : <p className="note">Demandez à la direction ou au secrétariat d'enregistrer les matières.</p>}</section> : <>
+      <Etat q={cq}>{() => matieres.length === 0 ? <section className="carte vide-mat"><h3>Matières de {s.c?.nom}</h3><p>Pour calculer les moyennes, écrivez les matières de cette classe et leurs coefficients, comme dans votre école. Vous pouvez aussi partir d'une liste proposée ou copier une autre classe.</p>{peutMat ? <button className="btn plein" onClick={() => setMat(true)}><PiGearSixDuotone aria-hidden="true" />Configurer les matières</button> : <p className="note">Demandez à la direction ou au secrétariat d'enregistrer les matières.</p>}</section> : <>
         {!pc && <div className="actions-tel">{actions}</div>}
         {cl && cl.lignes.length === 0 ? <section className="carte vide-mat"><h3>Pas encore de notes pour {s.lm?.label.toLowerCase()}</h3><p>Touchez « Saisir les notes » : le classement se fait tout seul.</p>{peutNote && <button className="btn plein" onClick={() => setSaisie(true)}><PiPencilSimpleDuotone aria-hidden="true" />Saisir les notes de {s.c?.nom}</button>}</section> : cl && <>
           {!pc && <div className="titre-cl"><b>Classement · {s.c?.nom}</b><small>{nb(s.eleves.length)} élèves · moy. {dec(cl.moyClasse)}</small></div>}
@@ -160,10 +194,9 @@ export function NotesMensuelles() {
           {pc ? <section className="carte tab-z">{tableau}<p className="note pied-t">{nb(cl.lignes.length)} élève{cl.lignes.length > 1 ? 's' : ''} notés sur {nb(s.eleves.length)} · moyenne de la classe <b>{dec(cl.moyClasse)}</b> · {nb(cl.lignes.filter((l: any) => l.moy < cl.sur / 2).length)} sous {cl.sur / 2}/{cl.sur}{cl.sansNote.length ? ` · ${nb(cl.sansNote.length)} sans note` : ''}</p></section>
             : <div className="liste-cl">{cl.lignes.slice(3).map((l: any) => { const mn = mention(l.moy, cl.sur); return <div key={l.e.id} className="ligne-cl"><Rang r={l.rang} /><span><b>{l.e.nom} {l.e.prenom}</b><small className={`m-t-${mn.c}`}>{mn.t}</small></span><em>{dec(l.moy)}</em></div>; })}</div>}
         </>}
-        {peutMat && <button className="btn lien" onClick={() => setMat(true)}>Modifier les matières et coefficients de {s.c?.nom}</button>}
       </>}</Etat>
     </>}</Etat>
-    {mat && <Matieres classe={s.classe} c={s.c} mat={matieres} fermer={() => setMat(false)} fini={() => { setMat(false); cq.reload(); }} />}
+    {mat && <Matieres classe={s.classe} c={s.c} mat={matieres} classes={s.d?.classes} fermer={() => setMat(false)} fini={() => { setMat(false); cq.reload(); }} />}
     {saisie && <Saisie eleves={s.eleves} mat={matieres} notes={cd?.notes || []} mois={s.mois} lm={s.lm} c={s.c} fermer={() => setSaisie(false)} fini={() => { setSaisie(false); cq.reload(); }} />}
     {imp && cl && <ZoneImp><div className="feuille-doc"><EnteteDoc titre={`Classement · ${s.c?.nom}`} sous={`Mois de ${s.lm?.date}`} />{tableau}</div></ZoneImp>}
   </>;

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kafo</title>
+<meta name="theme-color" content="#0F1B3D"><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg"><link rel="apple-touch-icon" href="/icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product, calm and trustworthy
+   IDEA a real banking-grade tontine app, the kind people already trust with money
+   PICTURE the app itself, live, clickable, in a phone
+   COLOUR night navy #0F1B3D, gold #F5B301, paper #F6F6F9, green #16A34A for paid
+   TYPE Poppins for figures and titles, Inter for text
+   LAYOUT laptop: phone centred on navy with a short legend; phone: app full screen */
+:root{color-scheme:light;--n:#0F1B3D;--n2:#22346F;--g:#F5B301;--bg:#F6F6F9;--card:#fff;--ink:#0F1B3D;--mu:#5B6283;--ln:#E7E8F0;--ok:#16A34A;--okb:#E5F6EB;--wa:#B45309;--wab:#FFF4DB;--no:#C62828;--nob:#FDECEC}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(ellipse 90% 70% at 50% 20%,#1E2E66,#0A1230 70%);font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:56px;padding:24px;overflow-x:clip}
+.side{color:#fff;max-width:300px}
+.side h1{font:700 40px/1.05 Poppins,sans-serif;letter-spacing:-.02em}
+.side p{color:#C9CFEA;margin-top:14px;font-size:16px}
+.side small{display:block;color:#8D97BE;margin-top:18px;font-size:13px}
+.mk{display:flex;gap:10px;align-items:center;margin-bottom:22px;font:700 22px Poppins}
+.phone{width:390px;height:min(844px,calc(100svh - 48px));border-radius:54px;background:#05070D;padding:12px;box-shadow:0 50px 100px rgba(0,0,0,.5),0 0 0 2px #2A3045 inset;flex:none}
+.app{height:100%;border-radius:43px;overflow:hidden;background:var(--bg);position:relative;display:flex;flex-direction:column}
+.sb{height:46px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 6px;font:600 14px Inter;position:relative;z-index:3}
+.isl{position:absolute;left:50%;top:10px;width:108px;height:30px;margin-left:-54px;border-radius:16px;background:#000}
+.scr{flex:1;overflow-y:auto;padding:6px 20px 24px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.dark{background:radial-gradient(ellipse 120% 70% at 50% 25%,#24357F,#0F1B3D 60%,#0A1230);color:#fff}
+.dark .sb{color:#fff}
+nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--ln);padding:8px 6px 22px}
+nav button{background:none;border:0;font:600 11px Inter;color:#9AA1BC;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-height:44px}
+nav button.on{color:var(--n)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+.back{width:40px;height:40px;border-radius:13px;background:#fff;border:1px solid var(--ln);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.top b{font:700 17px Poppins}
+.av{border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px Poppins;flex:none;width:38px;height:38px}
+h2{font:700 25px/1.15 Poppins;letter-spacing:-.02em}
+h3{font:700 16px Poppins;margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}
+h3 a{font:600 13px Inter;color:var(--mu);cursor:pointer}
+.mu{color:var(--mu)}
+.hero{border-radius:26px;padding:20px;color:#fff;background:radial-gradient(ellipse 100% 90% at 95% 0%,#3247A6,#0F1B3D 72%);box-shadow:0 18px 34px rgba(15,27,61,.28);position:relative;overflow:hidden}
+.hero .rings{position:absolute;right:-30px;top:-30px;opacity:.18}
+.big{font:700 31px/1.1 Poppins;letter-spacing:-.02em;white-space:nowrap}
+.big small{font:600 15px Inter;color:#C9CFEA}
+.gold{color:var(--g)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font:700 12px Inter;white-space:nowrap}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:18px;padding:16px;font:600 16px Poppins;cursor:pointer;min-height:52px}
+.b1{background:var(--g);color:#1B1300}.b2{background:var(--n);color:#fff}.b3{background:#fff;color:var(--n);border:1.5px solid var(--ln)}
+.btn:active{transform:scale(.98)}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.qa button{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 12px Inter;color:var(--ink);cursor:pointer}
+.qa span{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:#F0F1F8;color:var(--n)}
+.card{background:#fff;border:1px solid var(--ln);border-radius:20px;padding:14px 16px}
+.row{display:flex;align-items:center;gap:12px}
+.list .row{padding:11px 0;border-bottom:1px solid #F0F1F6}.list .row:last-child{border:0}
+.row .nm{font:600 14.5px Inter;flex:1}.row .nm small{display:block;font:500 12.5px Inter;color:var(--mu)}
+.bar{height:8px;border-radius:4px;background:#EDEEF4;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:4px;background:var(--ok)}
+.hero .bar{background:rgba(255,255,255,.16)}.hero .bar i{background:var(--g)}
+.ok{background:var(--okb);color:var(--ok)}.wa{background:var(--wab);color:var(--wa)}.no{background:var(--nob);color:var(--no)}
+.opt{display:flex;gap:12px;padding:14px;border-radius:18px;border:2px solid var(--ln);background:#fff;margin-top:10px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.opt i{width:20px;height:20px;border-radius:50%;border:2px solid #A9B0C8;flex:none;margin-top:2px}
+.opt.on{border-color:var(--n);background:#F3F4FB}.opt.on i{border:6px solid var(--n)}
+.opt b{font:700 15px Poppins;display:block}.opt small{font:500 13px/1.4 Inter;color:var(--mu)}
+label.f{display:block;margin-top:14px;font:600 13px Inter;color:var(--mu)}
+.inp{display:block;width:100%;margin-top:6px;border:1.5px solid var(--ln);border-radius:16px;padding:14px;font:600 16px Inter;color:var(--ink);background:#fff}
+.inp:focus{outline:0;border-color:var(--n)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px;background:#ECEDF4;border-radius:14px;padding:4px}
+.seg button{border:0;border-radius:11px;padding:10px 4px;font:600 13.5px Inter;background:none;color:var(--mu);cursor:pointer}
+.seg button.on{background:#fff;color:var(--n);box-shadow:0 2px 6px rgba(15,27,61,.1)}
+.tg{width:48px;height:28px;border-radius:14px;background:var(--ok);position:relative;border:0;cursor:pointer;flex:none}
+.tg::after{content:'';position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.tg.off{background:#C9CDDB}.tg.off::after{right:23px}
+.mm{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:800 12px Poppins;color:#fff;flex:none}
+.safe{display:flex;gap:10px;background:var(--okb);color:#14532D;border-radius:16px;padding:12px 14px;font:500 13px/1.45 Inter;margin-top:14px}
+.ring{width:150px;height:150px;border-radius:50%;margin:8px auto 0;display:grid;place-items:center;background:conic-gradient(var(--g) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
+.ring>div{width:122px;height:122px;border-radius:50%;background:#16245A;display:grid;place-items:center;text-align:center}
+.toast{position:absolute;left:20px;right:20px;top:54px;background:var(--n);color:#fff;border-radius:16px;padding:13px 16px;font:600 14px Inter;display:flex;gap:10px;align-items:center;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none;z-index:9}
+.toast.v{opacity:1;transform:none}
+.spin{width:54px;height:54px;border-radius:50%;border:5px solid rgba(255,255,255,.18);border-top-color:var(--g);margin:0 auto;animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.fade{animation:fd .28s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+.nr{width:26px;font:700 15px Poppins;color:#A9B0C8}.nr.g{color:var(--g)}
+.note{font:500 12px Inter;color:#8D97BE;text-align:center;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.spin,.fade{animation:none}}
+@media(max-width:860px){.side{display:none}}
+@media(max-width:500px){body{padding:0;display:block;background:var(--bg)}.phone{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none}.app{border-radius:0}.isl{display:none}.sb{height:30px}}
+</style></head><body>
+<div class="side">
+<div class="mk"><svg width="34" height="34" viewBox="0 0 30 30"><circle cx="11" cy="15" r="8" fill="none" stroke="#F5B301" stroke-width="3"/><circle cx="19" cy="15" r="8" fill="none" stroke="#fff" stroke-width="3"/></svg>Kafo</div>
+<h1>La tontine, claire pour tout le groupe.</h1>
+<p>Touche l'application pour l'essayer : payer une cotisation, lancer le tirage, voir le tour du jour, créer une tontine.</p>
+<small>Prototype. Les noms et montants sont des exemples, aucun vrai paiement n'est fait.</small>
+</div>
+<div class="phone"><div class="app" id="app"><div class="sb"><span>9:41</span><div class="isl"></div><span>4G ▮▮▮</span></div><div class="scr" id="scr"></div><nav id="nav"></nav><div class="toast" id="toast"></div></div></div>
+<script>
+{
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',grp:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.2 6.5-6.2s6.5 2.6 6.5 6.2"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14c2.2.6 3.5 2.9 3.5 6"/>',rec:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',usr:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5"/>',
+pay:'<rect x="2.5" y="6" width="19" height="13" rx="2.5"/><path d="M2.5 10.5h19M6.5 15h3"/>',plus:'<path d="M12 5v14M5 12h14"/>',inv:'<path d="M15 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0zM3 20c0-3.5 2.7-6 6-6M17 13v6M14 16h6"/>',back:'<path d="M15 5l-7 7 7 7"/>',
+ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',dice:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.5 9.7l5.9-.8z"/>',share:'<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>',chev:'<path d="M9 5l7 7-7 7"/>'};
+const ic=(k,s=22)=>`<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${I[k]}</svg>`;
+const fmt=n=>n.toLocaleString('fr-FR').replace(/ | /g,' ');
+const COL=['#E5484D','#1557F0','#16A34A','#9333EA','#F59E0B','#0EA5E9','#DB2777','#64748B'];
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const NOMS=['Fatoumata Camara','Mariama Bah','Kadiatou Sow','Aminata Diallo','Hawa Soumah','Oumou Keïta','Nènè Touré','Aïssatou Condé','Djénab Barry','Fanta Sylla','Mabinty Bangoura','Saran Kourouma','Binta Baldé','Kadi Fofana','Mariame Cissé','Ramatoulaye Bah','Hadja Sangaré','Fatou Kaba','Bountou Camara','Rouguiatou Diallo'];
+const S={membres:NOMS.map((n,i)=>({n,c:COL[i%8],st:i<17?'ok':i===17?'wa':'no'})),moi:{paye:false,score:98},recus:[{id:'KF-00471',d:'Sam. 7 déc. · 17:44',m:500000,t:'Hawa Soumah'},{id:'KF-00455',d:'Sam. 30 nov. · 09:12',m:500000,t:'Djénab Barry'},{id:'KF-00438',d:'Sam. 23 nov. · 18:31',m:500000,t:'Binta Baldé'}],ordre:null,regle:'tirage',echange:true,moyen:'om',hist:[]};
+const scr=document.getElementById('scr'),app=document.getElementById('app'),nav=document.getElementById('nav'),toastE=document.getElementById('toast');
+let cur='accueil',tt;
+const toast=m=>{toastE.innerHTML=ic('ok',20)+m;toastE.classList.add('v');clearTimeout(tt);tt=setTimeout(()=>toastE.classList.remove('v'),2200)};
+const top=(t,b='accueil')=>`<div class="top"><button class="back" data-go="${b}" aria-label="Retour">${ic('back',20)}</button><b>${t}</b></div>`;
+const tabs=[['accueil','home','Accueil'],['tontine','grp','Tontines'],['recus','rec','Reçus'],['profil','usr','Profil']];
+const paid=()=>S.membres.filter(m=>m.st==='ok').length;
+const V={
+accueil:()=>`<div class="top" style="margin-top:2px"><div class="av" style="background:#F59E0B;width:44px;height:44px">AC</div><div style="flex:1"><div class="mu" style="font-size:13px">Bonsoir</div><b style="font:700 18px Poppins">Aïssatou</b></div><span class="pill wa">${ic('star',14)} ${S.moi.score}</span></div>
+<div class="hero"><svg class="rings" width="170" height="170" viewBox="0 0 30 30"><circle cx="11" cy="15" r="8" fill="none" stroke="#F5B301" stroke-width="2"/><circle cx="19" cy="15" r="8" fill="none" stroke="#fff" stroke-width="2"/></svg>
+<div style="font:500 13px Inter;color:#C9CFEA">Ma prochaine cagnotte</div><div class="big">10 000 000 <small>GNF</small></div><div style="font:600 13px Inter" class="gold">Samedi 4 janvier · tu es 4e</div>
+<div style="margin-top:16px;background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px"><div style="flex:1;font:600 13.5px Inter">${S.moi.paye?'Cotisation de la semaine payée':'À payer avant samedi'}<div style="font:700 17px Poppins">500 000 GNF</div></div>${S.moi.paye?`<span class="pill ok">${ic('ok',14)}Payé</span>`:`<button class="btn b1" style="width:auto;padding:10px 16px;min-height:0;font-size:14px;border-radius:13px" data-go="payer">Payer</button>`}</div></div>
+<div class="qa"><button data-go="payer"><span>${ic('pay')}</span>Payer</button><button data-go="creer"><span>${ic('plus')}</span>Créer</button><button data-act="inv"><span>${ic('inv')}</span>Inviter</button><button data-go="recus"><span>${ic('rec')}</span>Reçus</button></div>
+<h3>Mes tontines <a data-go="tontine">Tout voir</a></h3>
+<div class="card list"><div class="row" data-go="tontine" style="cursor:pointer"><div class="av" style="background:var(--ok)">CM</div><div class="nm">Commerçantes de Madina<small>20 membres · 500 000 GNF / semaine</small><div class="bar"><i style="width:${paid()*5}%"></i></div></div><span class="pill ok">${paid()}/20</span></div>
+<div class="row"><div class="av" style="background:#6366F1">FC</div><div class="nm">Famille Camara<small>8 membres · 200 000 GNF / mois</small><div class="bar"><i style="width:50%;background:var(--g)"></i></div></div><span class="pill wa">4/8</span></div></div>
+<h3>Aujourd'hui</h3><div class="card row" data-go="tontine" style="cursor:pointer"><div class="av" style="background:#E5484D">FC</div><div class="nm">C'est le tour de Fatoumata<small>Commerçantes de Madina · ${paid()} sur 20 ont payé</small></div>${ic('chev',18)}</div>`,
+tontine:()=>`${top('Commerçantes de Madina')}
+<div class="hero"><div style="font:700 12px Inter;letter-spacing:.02em" class="gold">AUJOURD'HUI · SAMEDI 14 DÉCEMBRE</div>
+<div class="row" style="margin-top:12px"><div class="av" style="background:#E5484D;width:52px;height:52px;font-size:17px">FC</div><div><div style="font:700 19px/1.2 Poppins">C'est le tour de Fatoumata</div><div style="font:500 13px Inter;color:#C9CFEA">Elle reçoit 10 000 000 GNF</div></div></div>
+<div class="bar" style="margin-top:16px;height:10px"><i style="width:${paid()*5}%"></i></div><div style="display:flex;justify-content:space-between;margin-top:8px;font:600 13px Inter"><span>${paid()} sur 20 ont payé</span><span class="gold">${fmt(paid()*500000)} GNF</span></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button class="btn b3" style="font-size:14px" data-go="tirage">${ic('dice',18)}Ordre du tirage</button><button class="btn b3" style="font-size:14px" data-act="inv">${ic('inv',18)}Inviter</button></div>
+<h3>Membres <span class="mu" style="font:600 13px Inter">${20-paid()} en attente</span></h3>
+<div class="card list">${S.membres.slice(0).sort((a,b)=>({no:0,wa:1,ok:2})[a.st]-({no:0,wa:1,ok:2})[b.st]).slice(0,8).map(m=>`<div class="row"><div class="av" style="background:${m.c};width:34px;height:34px;font-size:12px">${ini(m.n)}</div><div class="nm">${m.n}</div><span class="pill ${m.st}">${m.st==='ok'?'Payé · reçu':m.st==='wa'?'Promis 15 h':'En retard'}</span></div>`).join('')}<div class="note">+ ${20-8} autres membres</div></div>
+${S.membres.some(m=>m.st!=='ok')?`<button class="btn b2" style="margin-top:16px" data-act="relance">${ic('bell',18)}Relancer les ${20-paid()} retards</button><div class="note">Par SMS et WhatsApp, avec un message poli</div>`:`<div class="safe">${ic('ok',20)}<span>Tout le monde a payé. Fatoumata reçoit sa cagnotte.</span></div>`}`,
+tirage:()=>`${top('Ordre du tirage','tontine')}<div class="card" style="text-align:center;padding:22px 16px"><div style="width:72px;height:72px;border-radius:22px;background:#FFF4DB;color:var(--wa);display:grid;place-items:center;margin:0 auto" id="de">${ic('dice',38)}</div>
+<h2 style="font-size:21px;margin-top:14px">${S.ordre?'Ordre du tirage':'Tirage au sort'}</h2><p class="mu" style="font-size:14px;margin-top:4px">${S.ordre?'Tiré le 2 déc. devant les 20 membres. Personne ne peut le changer.':'Kafo tire l\'ordre devant tout le groupe. Chaque membre reçoit le résultat.'}</p></div>
+<div class="card list" style="margin-top:12px" id="ord">${(S.ordre||NOMS.slice(0,6).map(n=>'')).map((n,i)=>n?`<div class="row"><span class="nr ${i===0?'g':''}">${i+1}</span><div class="av" style="background:${COL[NOMS.indexOf(n)%8]};width:34px;height:34px;font-size:12px">${ini(n)}</div><div class="nm">${n}</div><span class="pill ${i===0?'wa':''}" style="${i?'background:#F0F1F8;color:#5B6283':''}">${dates[i]}</span></div>`:`<div class="row"><span class="nr">${i+1}</span><div class="av" style="background:#EDEEF4;width:34px;height:34px"></div><div class="nm" style="color:#B5BACD">…</div></div>`).join('')}${S.ordre?`<div class="note">+ 14 autres places</div>`:''}</div>
+${S.ordre?`<button class="btn b1" style="margin-top:16px" data-act="share">${ic('share',18)}Partager l'ordre sur WhatsApp</button>`:`<button class="btn b1" style="margin-top:16px" data-act="tirer">${ic('dice',18)}Lancer le tirage</button>`}`,
+creer:()=>`${top('Nouvelle tontine')}<h2>Créer une tontine</h2><p class="mu" style="margin-top:4px">4 informations, et c'est prêt.</p>
+<label class="f" for="tn">Nom de la tontine</label><input class="inp" id="tn" value="Amies du marché Niger">
+<label class="f" for="tm">Cotisation par personne (GNF)</label><input class="inp" id="tm" inputmode="numeric" value="250 000">
+<label class="f">Fréquence</label><div class="seg" id="fq"><button>Jour</button><button class="on">Semaine</button><button>Mois</button></div>
+<label class="f">Qui reçoit la cagnotte en premier ?</label>
+${[['tirage','Tirage au sort','Kafo tire l\'ordre devant tout le groupe.'],['moi','C\'est moi qui décide','Tu places chaque membre.'],['choix','Chacun choisit sa place','Le premier qui choisit prend la place.']].map(([k,t,d])=>`<button class="opt ${S.regle===k?'on':''}" data-regle="${k}"><i></i><span><b>${t}</b><small>${d}</small></span></button>`).join('')}
+<div class="card row" style="margin-top:12px"><div class="nm">Autoriser l'échange de tour<small>Si les deux membres sont d'accord</small></div><button class="tg ${S.echange?'':'off'}" data-act="ech" aria-label="Échange de tour"></button></div>
+<button class="btn b2" style="margin-top:18px" data-act="cree">Créer et inviter les membres</button>`,
+payer:()=>`${top('Payer ma cotisation')}<p class="mu">Tour de Fatoumata · samedi 14 déc.</p><div class="big" style="margin-top:6px">500 000 <small style="color:var(--mu)">GNF</small></div>
+${[['om','Orange Money','#FF7900','OM'],['mtn','MTN Mobile Money','#FFCC00','MoMo']].map(([k,t,c,l])=>`<button class="opt ${S.moyen===k?'on':''}" data-moyen="${k}" style="align-items:center"><span class="mm" style="background:${c};${k==='mtn'?'color:#1B1300':''}">${l}</span><span style="flex:1"><b>${t}</b></span><i style="margin:0"></i></button>`).join('')}
+<label class="f" for="num">Ton numéro ${S.moyen==='om'?'Orange Money':'MTN'}</label><input class="inp" id="num" inputmode="tel" value="+224 ${S.moyen==='om'?'623 41 07 14':'664 12 88 30'}">
+<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between"><span class="mu">Cotisation</span><b>500 000 GNF</b></div><div style="display:flex;justify-content:space-between;margin-top:6px"><span class="mu">Frais du paiement</span><b>affichés avant de valider</b></div></div>
+<div class="safe">${ic('lock',20)}<span>Ton paiement est suivi : chaque membre voit qu'il est arrivé, et tu reçois un reçu numéroté.</span></div>
+<button class="btn b1" style="margin-top:16px" data-act="paye">Payer 500 000 GNF</button>`,
+attente:()=>`<div style="text-align:center;padding-top:70px"><div class="mm" style="background:${S.moyen==='om'?'#FF7900':'#FFCC00'};width:84px;height:84px;border-radius:26px;margin:0 auto;font-size:22px;${S.moyen==='mtn'?'color:#1B1300':''}">${S.moyen==='om'?'OM':'MoMo'}</div>
+<h2 style="margin-top:26px">Valide sur ton téléphone</h2><p style="color:#C9CFEA;margin:10px 10px 0">${S.moyen==='om'?'Orange Money':'MTN'} t'envoie une demande. Entre ton code secret pour confirmer 500 000 GNF.</p>
+<div style="margin-top:44px"><div class="spin"></div><p style="color:#C9CFEA;margin-top:14px;font-size:14px">En attente de ta confirmation…</p></div></div>`,
+recu:()=>{const r=S.recus[0];return `<div style="text-align:center;padding-top:30px"><div style="width:96px;height:96px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto;box-shadow:0 0 0 12px var(--okb)">${ic('ok',48)}</div><h2 style="margin-top:22px">Cotisation payée</h2><p class="mu" style="margin-top:4px">Le groupe le voit déjà.</p></div>
+${recuCard(r)}<div class="card row" style="margin-top:12px"><span style="width:40px;height:40px;border-radius:12px;background:var(--wab);color:var(--wa);display:grid;place-items:center">${ic('star',20)}</span><div class="nm">Payé à l'heure<small>Score de confiance : ${S.moi.score-2} → ${S.moi.score}</small></div></div>
+<button class="btn b2" style="margin-top:16px" data-act="share">${ic('share',18)}Partager le reçu</button><button class="btn b3" style="margin-top:10px" data-go="accueil">Retour à l'accueil</button>`},
+recus:()=>`${top('Mes reçus')}<p class="mu">Chaque paiement a son reçu numéroté. Il ne se perd jamais.</p>${S.recus.map(recuCard).join('')}`,
+profil:()=>`${top('Mon profil')}<div class="hero" style="text-align:center"><div style="font:600 13px Inter;color:#C9CFEA">Score de confiance</div><div class="ring" style="--p:${S.moi.score}"><div><div><div style="font:800 40px Poppins" class="gold">${S.moi.score}</div><div style="font:600 12px Inter;color:#C9CFEA">sur 100</div></div></div></div>
+<p style="font:500 13.5px/1.45 Inter;color:#C9CFEA;margin-top:12px">Chaque cotisation payée à l'heure fait monter ton score. Un bon score ouvre les portes des grandes tontines.</p></div>
+<h3>Mon historique</h3><div class="card list">${[['Cotisations à l\'heure','23 sur 24','ok'],['Tontines terminées','2','ok'],['Retards','1 (rattrapé)','wa']].map(([a,b,c])=>`<div class="row"><div class="nm">${a}</div><span class="pill ${c}">${b}</span></div>`).join('')}</div>
+<h3>Parrainage</h3><div class="card row"><div class="nm">Ton code : <b>AISSA-24</b><small>Invite une organisatrice et gagne un mois gratuit</small></div><button class="btn b3" style="width:auto;min-height:40px;padding:8px 14px;font-size:13px" data-act="copie">Copier</button></div>`};
+const dates=['14 déc.','21 déc.','28 déc.','4 janv.','11 janv.','18 janv.'];
+function recuCard(r){return `<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font:700 15px Poppins">Reçu N° ${r.id}</b><span class="pill ok">PAYÉ</span></div>${[['Montant',fmt(r.m)+' GNF'],['Tour de',r.t],['Moyen',r.mo||'Orange Money'],['Date',r.d]].map(([a,b])=>`<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px"><span class="mu">${a}</span><b>${b}</b></div>`).join('')}</div>`}
+function go(v,push=true){if(push&&v!==cur)S.hist.push(cur);cur=v;const dk=v==='attente';app.classList.toggle('dark',dk);scr.innerHTML=`<div class="fade">${V[v]()}</div>`;scr.scrollTop=0;
+ nav.style.display=['attente','recu','payer','creer','tirage'].includes(v)?'none':'grid';
+ const t=v==='tontine'?'tontine':v==='recus'?'recus':v==='profil'?'profil':'accueil';nav.innerHTML=tabs.map(([k,i,l])=>`<button class="${k===t?'on':''}" data-go="${k}">${ic(i)}${l}</button>`).join('')}
+app.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),a=e.target.closest('[data-act]'),r=e.target.closest('[data-regle]'),m=e.target.closest('[data-moyen]'),f=e.target.closest('#fq button');
+ if(f){[...f.parentNode.children].forEach(b=>b.classList.toggle('on',b===f));return}
+ if(r){S.regle=r.dataset.regle;go('creer',false);return}
+ if(m){S.moyen=m.dataset.moyen;go('payer',false);return}
+ if(g){go(g.dataset.go);return}
+ if(!a)return;const k=a.dataset.act;
+ if(k==='paye'){if(S.moi.paye){toast('Tu as déjà payé cette semaine');return}go('attente');setTimeout(()=>{S.moi.paye=true;S.membres[19].st='ok';S.recus.unshift({id:'KF-00482',d:'Ven. 13 déc. · 18:02',m:500000,t:'Fatoumata Camara',mo:S.moyen==='om'?'Orange Money':'MTN Mobile Money'});go('recu')},2600)}
+ if(k==='relance'){toast(`${20-paid()} rappels envoyés par SMS et WhatsApp`);setTimeout(()=>{S.membres.forEach(x=>{if(x.st==='wa')x.st='ok'});if(cur==='tontine')go('tontine',false)},1600)}
+ if(k==='tirer'){a.disabled=true;const box=document.getElementById('ord');let n=0;const sh=()=>NOMS.slice().sort(()=>Math.random()-.5);const iv=setInterval(()=>{const o=sh();box.innerHTML=o.slice(0,6).map((x,i)=>`<div class="row"><span class="nr">${i+1}</span><div class="av" style="background:${COL[NOMS.indexOf(x)%8]};width:34px;height:34px;font-size:12px">${ini(x)}</div><div class="nm">${x}</div></div>`).join('');if(++n>14){clearInterval(iv);S.ordre=['Fatoumata Camara','Mariama Bah','Kadiatou Sow','Aïssatou Condé','Hawa Soumah','Oumou Keïta'];go('tirage',false);toast('Ordre envoyé aux 20 membres')}},110)}
+ if(k==='share')toast('Prêt à partager sur WhatsApp');
+ if(k==='inv')toast('Lien d\'invitation copié');
+ if(k==='copie')toast('Code AISSA-24 copié');
+ if(k==='ech'){S.echange=!S.echange;a.classList.toggle('off',!S.echange)}
+ if(k==='cree'){toast('Tontine créée. Invite les membres.');setTimeout(()=>go('accueil'),900)}
+});
+go('accueil',false);
+}
+</script>
+</body></html>

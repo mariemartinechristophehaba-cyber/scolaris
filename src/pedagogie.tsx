@@ -94,9 +94,8 @@ function Matieres({ classe, c, mat, fermer, fini }: any) {
   const sur = l[0]?.sur || (estSecondaire(c?.nom || '') ? 20 : 10);
   const enr = (x: any) => { x.preventDefault(); if (l.some((m) => !String(m.nom).trim())) return e.setE('Donnez un nom à chaque matière'); if (new Set(l.map((m) => m.nom.trim().toLowerCase())).size !== l.length) return e.setE('Deux matières ont le même nom');
     e.envoyer(async () => {
-      const gardes = new Set(l.filter((m) => m.id).map((m) => m.id));
-      for (const m of mat) if (!gardes.has(m.id)) await db.del(`matieres?id=eq.${m.id}`);
-      for (const [i, m] of l.entries()) { const b = { nom: m.nom.trim(), coef: Number(m.coef) || 1, sur, ordre: i }; if (m.id) await db.upd(`matieres?id=eq.${m.id}`, b); else await db.ins('matieres', { ...b, etablissement_id: eid, classe_id: classe }); }
+      // tout en une fois côté serveur : on peut renommer ou échanger des matières sans conflit de nom
+      await db.rpc('matieres_enregistrer', { p_classe: classe, p_sur: sur, p_liste: l.map((m) => ({ id: m.id || null, nom: m.nom.trim(), coef: Number(m.coef) || 1 })) });
       fini();
     }); };
   return <Modale titre={`Matières de ${c?.nom || 'la classe'}`} fermer={fermer}><form onSubmit={enr} className="form-mat">

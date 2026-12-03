@@ -250,13 +250,26 @@ export function NouveauPaiement() {
   );
 }
 
+function Corriger({ p, fermer, annuler }: any) {
+  const [m, setM] = useState(''); const e = useEnvoi();
+  const go = (ressaisir: boolean) => { if (!m.trim()) return e.setE('Indiquez le motif, par exemple « mauvais montant »'); e.envoyer(async () => { await annuler(m.trim()); fermer(); if (ressaisir) naviguer(`/paiements/nouveau?eleve=${p.eleve_id}`); }); };
+  return <Modale titre="Annuler ou corriger ce paiement" fermer={fermer}><form onSubmit={(x) => { x.preventDefault(); go(true); }}>
+    <p className="note">{p.nom} {p.prenom}, {nb(p.montant)} {dv()} du {dateFr(p.date_paiement)}.</p>
+    <p className="note">Le paiement sera annulé : il ne compte plus dans la situation de l’élève ni dans la caisse, et son reçu portera la mention ANNULÉ. Vous pourrez ensuite le ressaisir avec les bonnes informations.</p>
+    <Champ label="Motif *"><input value={m} onChange={(x) => setM(x.target.value)} placeholder="Ex. : mauvais montant, mauvais élève" autoFocus /></Champ>
+    <Erreur t={e.erreur} />
+    <button className="btn plein" disabled={e.occupe}>Annuler et ressaisir le bon paiement</button>
+    <button type="button" className="btn contour rouge" disabled={e.occupe} onClick={() => go(false)} style={{ marginTop: 8 }}>Annuler seulement</button>
+  </form></Modale>;
+}
+
 function Motif({ titre, fermer, valider }: any) {
   const [m, setM] = useState(''); const e = useEnvoi();
   return <Modale titre={titre} fermer={fermer}><form onSubmit={(x) => { x.preventDefault(); if (!m.trim()) return e.setE('Indiquez le motif'); e.envoyer(async () => { await valider(m.trim()); fermer(); }); }}><Champ label="Motif *"><input value={m} onChange={(x) => setM(x.target.value)} autoFocus /></Champ><Erreur t={e.erreur} /><button className="btn plein" disabled={e.occupe}>Confirmer</button></form></Modale>;
 }
 
 export function Paiements() {
-  const { annee, can, majNotif } = useApp(); const [f, setF] = useState('en_attente'); const e = useEnvoi(); const [mot, setMot] = useState<any>(null); const [max, setMax] = useState(100); const [rech, setRech] = useState(''); const [niv, setNiv] = useState(''); const [cl, setCl] = useState('');
+  const { annee, can, majNotif } = useApp(); const [f, setF] = useState('en_attente'); const e = useEnvoi(); const [mot, setMot] = useState<any>(null); const [cor, setCor] = useState<any>(null); const [max, setMax] = useState(100); const [rech, setRech] = useState(''); const [niv, setNiv] = useState(''); const [cl, setCl] = useState('');
   const q = useQ(async () => {
     const [l, jet, cls] = await Promise.all([db.tout(`v_paiements_detail?annee_scolaire_id=eq.${annee.id}&order=date_paiement.desc,id`), db.tout(`paiements?annee_scolaire_id=eq.${annee.id}&select=id,jeton_public,justificatif_chemin&order=id`), db.get(`classes?annee_scolaire_id=eq.${annee.id}&select=id,nom,niveaux(nom)`)]);
     const j = Object.fromEntries(jet.map((x: any) => [x.id, x.jeton_public])); const pj = Object.fromEntries(jet.filter((x: any) => x.justificatif_chemin).map((x: any) => [x.id, x.justificatif_chemin])); return { l, j, pj, cls };
@@ -282,7 +295,7 @@ export function Paiements() {
           {d.pj[p.id] && <button className="btn contour mini" onClick={() => voirPj(d.pj[p.id])}><PiPaperclipDuotone aria-hidden="true" />Justificatif</button>}
           {p.statut === 'en_attente' && v && <><button className="btn plein mini" onClick={() => e.envoyer(() => act(p.id, { statut: 'valide' }))}><PiCheckBold />Valider</button><button className="btn contour mini rouge" onClick={() => setMot({ t: 'Rejeter ce paiement', b: (m: string) => act(p.id, { statut: 'rejete', motif_rejet: m }) })}>Rejeter</button></>}
           {p.numero_recu && <Lien className="btn contour mini" to={`/r/${d.j[p.id]}`}><PiReceiptDuotone />Reçu</Lien>}
-          {p.statut === 'valide' && v && <button className="ico rouge" aria-label="Annuler ce paiement" title="Annuler" onClick={() => setMot({ t: 'Annuler ce paiement', b: (m: string) => act(p.id, { statut: 'annule', annule_motif: m }) })}><PiXCircleFill /></button>}
+          {p.statut === 'valide' && v && <button className="btn contour mini rouge" onClick={() => setCor(p)}><PiXCircleFill aria-hidden="true" />Annuler / corriger</button>}
         </>;
         return <>
           <div className="minis"><div className="carte mini-c"><Tuile i={PiHourglassMediumDuotone} ton="orange" t={44} /><div><span>À vérifier ({nb(att.length)})</span><Gnf n={som(att)} /></div></div><div className="carte mini-c"><Tuile i={PiCalendarCheckDuotone} ton="bleu" t={44} /><div><span>Validés ce mois</span><Gnf n={som(mois)} /></div></div><div className="carte mini-c"><Tuile i={PiCoinsDuotone} ton="vert" t={44} /><div><span>Encaissé sur l'année</span><Gnf n={som(val)} /></div></div></div>
@@ -300,7 +313,7 @@ export function Paiements() {
             </>}
           </section>
           <p className="note ctr">Un paiement en attente n'est pas compté dans l'encaissé tant qu'il n'est pas validé.</p>
-          {mot && <Motif titre={mot.t} fermer={() => setMot(null)} valider={mot.b} />}
+          {cor && <Corriger p={cor} fermer={() => setCor(null)} annuler={(m: string) => act(cor.id, { statut: 'annule', annule_motif: m })} />}{mot && <Motif titre={mot.t} fermer={() => setMot(null)} valider={mot.b} />}
         </>;
       }}</Etat>
     </>

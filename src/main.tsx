@@ -15,7 +15,7 @@ import { Depenses, NouveauPaiement, Paiements, Rapports, Tableau } from './finan
 import { Importation, Parametres, Relances } from './outils';
 import { ReprisePaiements } from './reprise';
 import { Activite, Equipe } from './equipe';
-import { Abonnement, AideMenu, BandeauAbonnement, BoutonSupport } from './abonnement';
+import { Abonnement, AideMenu, AlerteFinAbonnement, BandeauAbonnement, BoutonSupport } from './abonnement';
 import { EspaceAdmin } from './admin';
 import { choisirPays } from './lib';
 import { prechargerTout } from './precharge';
@@ -171,7 +171,7 @@ function Coque({ m, annees, recharger, abo }: any) {
           </header>
           <BandeauReseau />
           <div className="zone-bandeau" ref={setZB} />
-          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{page}</main>{supportFlottant && <BoutonSupport />}
+          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{page}</main>{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />
         </div>
         <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} />
       </div>

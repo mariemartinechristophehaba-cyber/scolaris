@@ -4,7 +4,7 @@ import { PiLockKeyFill, PiSparkleFill, PiXBold } from 'react-icons/pi';
 import { PiCaretRightBold, PiArrowLeftBold, PiArrowRightBold, PiBellRingingFill, PiChartBarFill, PiCheckBold, PiCheckCircleFill, PiClockCountdownFill, PiCrownSimpleFill, PiInfoFill, PiReceiptDuotone, PiReceiptFill, PiUsersThreeFill, PiWarningCircleFill, PiWhatsappLogoFill } from 'react-icons/pi';
 import { auth, db, getSession, payerAbonnement } from './api';
 import { TRANCHES, dateFr, drapeau, erreurTel, fcfa, gnf, nb, paysActif, symbole, tel } from './lib';
-import { Erreur, Lien, Modale, Pastille, Titre, Tuile, Vide, useApp, useEnvoi, usePc } from './ui';
+import { Erreur, Lien, Modale, naviguer, Pastille, Titre, Tuile, Vide, useApp, useEnvoi, usePc } from './ui';
 
 export const LIB_T: any = { ...Object.fromEntries(TRANCHES), moins_200: "Jusqu'à 200 élèves", '201_500': '201 à 500 élèves', '501_1000': '501 à 1 000 élèves' };
 export const SIT: any = { attente: ['retard', 'En attente de paiement'], essai: ['partiel', 'Essai gratuit'], actif: ['a_jour', 'Actif'], grace: ['retard', 'Terminé'], expire: ['rien', 'Expiré'], suspendu: ['rien', 'Suspendu'] };
@@ -26,6 +26,42 @@ export function BandeauAbonnement({ cache, accueil }: { cache: boolean; accueil:
   if (!t && s === 'essai' && accueil && role === 'fondateur') { t = `Essai gratuit : il vous reste ${jours} jours.`; ton = 'bleu'; }
   if (!t) return null;
   return <div className={`band-abo ${ton}`} role="status">{ton === 'bleu' ? <PiInfoFill aria-hidden="true" /> : <PiWarningCircleFill aria-hidden="true" />}<span>{t}</span>{role === 'fondateur' ? <Lien to="/abonnement" className="btn plein mini"><PiCrownSimpleFill aria-hidden="true" />{s === 'attente' ? (abo.en_attente ? 'Voir' : 'Payer') : s === 'essai' ? 'Acheter un abonnement' : 'Renouveler'}</Lien> : <small>Prévenez le fondateur.</small>}</div>;
+}
+
+// Fenêtre d'alerte de fin d'abonnement, pour le fondateur : 7, 3 et 1 jour(s) avant la fin, le jour même, puis chaque jour de la période de grâce.
+// Une seule fois par palier (mémorisé sur l'appareil), pour ne pas gêner.
+export function AlerteFinAbonnement({ cache }: { cache: boolean }) {
+  const { abo, role, eid, etab } = useApp();
+  const [vu, setVu] = useState(false);
+  if (!abo || cache || vu || role !== 'fondateur' || abo.en_attente) return null;
+  const s = abo.situation; const j = abo.jours; const g = abo.jours_grace;
+  let palier = '';
+  if ((s === 'essai' || s === 'actif') && j >= 0 && j <= 7) palier = j === 0 ? 'j0' : j === 1 ? 'j1' : j <= 3 ? 'j3' : 'j7';
+  else if (s === 'grace') palier = 'g' + new Date().toISOString().slice(0, 10);
+  if (!palier) return null;
+  const cle = `scolaris_alerte_fin_${eid}_${abo.fin}_${palier}`;
+  try { if (localStorage.getItem(cle)) return null; } catch { /* ignoré */ }
+  const fermer = () => { try { localStorage.setItem(cle, '1'); } catch { /* ignoré */ } setVu(true); };
+  const essai = s === 'essai'; const fini = s === 'grace';
+  const jourFin = new Date(abo.fin + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const quand = j === 0 ? "aujourd'hui" : j === 1 ? 'demain' : `dans ${j} jours`;
+  const titre = fini ? 'Votre abonnement est terminé' : `Votre ${essai ? 'essai gratuit' : 'abonnement'} se termine ${quand}`;
+  const ecole = etab?.nom || 'votre école';
+  const sous = fini ? `Dans ${g} jour${g > 1 ? 's' : ''}, ${ecole} passera en lecture seule.` : `Il prend fin le ${jourFin}. Renouvelez pour que ${ecole} continue sans coupure.`;
+  const prix = abo.prix_mois ? `${nb(abo.prix_mois)} ${symbole(abo.devise)}` : '';
+  return <Modale titre="" fermer={fermer}>
+    <div className="afa">
+      <span className={`afa-ic ${fini || j <= 1 ? 'rouge' : ''}`}><PiClockCountdownFill aria-hidden="true" /></span>
+      <h2>{titre}</h2>
+      <p className="afa-s">{sous}</p>
+      <div className="afa-l"><b>{fini ? 'Ensuite, vous ne pourrez plus\u00a0:' : 'Sans renouvellement, une semaine après la fin, vous ne pourrez plus\u00a0:'}</b>
+        <ul><li><PiXBold aria-hidden="true" />Enregistrer les paiements des parents</li><li><PiXBold aria-hidden="true" />Envoyer les reçus</li><li><PiXBold aria-hidden="true" />Relancer les retards</li></ul>
+        <small>Vos données restent en sécurité.</small></div>
+      {prix && <p className="afa-p">À partir de <b>{prix}</b> par mois</p>}
+      <button type="button" className="btn plein" onClick={() => { fermer(); naviguer('/abonnement'); }}><PiCrownSimpleFill aria-hidden="true" />{essai ? 'Choisir mon abonnement' : 'Renouveler maintenant'}</button>
+      <button type="button" className="btn lien centre" onClick={fermer}>Plus tard</button>
+    </div>
+  </Modale>;
 }
 
 function Gemme() {

@@ -15,7 +15,7 @@ import { Depenses, NouveauPaiement, Paiements, Rapports, Tableau } from './finan
 import { Importation, Parametres, Relances } from './outils';
 import { ReprisePaiements } from './reprise';
 import { Activite, Equipe } from './equipe';
-import { Abonnement, AideMenu, AlerteFinAbonnement, BandeauAbonnement, BoutonSupport } from './abonnement';
+import { Abonnement, AideMenu, AlerteFinAbonnement, BandeauAbonnement, BoutonSupport, FenetreActivation } from './abonnement';
 import { EspaceAdmin } from './admin';
 import { choisirPays } from './lib';
 import { prechargerTout } from './precharge';
@@ -101,15 +101,21 @@ function Coque({ m, annees, recharger, abo }: any) {
   useEffect(() => { if (!annee) return; const t = setTimeout(() => prechargerTout(annee, eid, s?.user?.id || ''), 4000); return () => clearTimeout(t); }, [annee?.id]);
   const attente = abo?.situation === 'attente';
   poserLectureSeule(!!abo?.lecture_seule, attente);
-  // École pas encore payée : elle visite tout, mais chaque action d'ajout mène à l'abonnement.
+  // École pas encore payée : elle s'installe gratuitement (classes, élèves, frais, reprise des anciens paiements, réglages).
+  // Les autres actions (nouveau paiement, relances, dépenses, notes…) ouvrent la fenêtre d'activation.
+  const [activer, setActiver] = useState(false);
   useEffect(() => {
     if (!attente || role !== 'fondateur') return;
+    const LIBRE = /^\/(eleves|inscriptions|reinscriptions|classes|frais|importation|parametres|equipe|abonnement)(\/|$)/;
     const f = (e: MouseEvent) => {
       const b = (e.target as Element)?.closest?.('a,button') as HTMLElement | null;
-      if (!b || !b.closest('.app') || b.closest('.band-abo') || /^\/(abonnement|parametres\/compte)/.test(location.pathname)) return;
+      if (!b || !b.closest('.app') || b.closest('.band-abo') || b.closest('.mod')) return;
+      const href = b.getAttribute('href') || '';
+      const payant = /^\/(paiements\/nouveau|relances)/.test(href);
       const t = (b.getAttribute('aria-label') || b.textContent || '').trim();
-      if (!/^(ajouter|nouveau|nouvelle|créer|importer|inscrire|enregistrer|activer|valider|saisir)/i.test(t)) return;
-      e.preventDefault(); e.stopPropagation(); naviguer('/abonnement');
+      const action = /^(ajouter|nouveau|nouvelle|créer|inscrire|enregistrer|valider|saisir|envoyer|relancer|encaisser)/i.test(t);
+      if (!payant && !(action && !LIBRE.test(location.pathname))) return;
+      e.preventDefault(); e.stopPropagation(); setActiver(true);
     };
     document.addEventListener('click', f, true);
     return () => document.removeEventListener('click', f, true);
@@ -171,7 +177,7 @@ function Coque({ m, annees, recharger, abo }: any) {
           </header>
           <BandeauReseau />
           <div className="zone-bandeau" ref={setZB} />
-          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{page}</main>{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />
+          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{page}</main>{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />{activer && <FenetreActivation fermer={() => setActiver(false)} />}
         </div>
         <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} />
       </div>

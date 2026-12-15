@@ -20,12 +20,30 @@ export function BandeauAbonnement({ cache, accueil }: { cache: boolean; accueil:
   const { abo, role } = useApp();
   if (!abo || cache) return null;
   const { situation: s, jours, jours_grace: g } = abo; let t = ''; let ton = 'orange';
-  if (s === 'attente') { if (abo.en_attente) t = 'Paiement en cours de vérification. Votre école sera activée dès sa validation.'; else { t = 'Payez votre abonnement pour activer votre école.'; ton = 'paye'; } } else if ((s === 'essai' || s === 'actif') && jours <= 7) t = `Votre ${s === 'essai' ? 'essai gratuit' : 'abonnement'} se termine ${jours === 0 ? "aujourd'hui" : jours === 1 ? 'demain' : `dans ${jours} jours`}.`;
+  if (s === 'attente') { if (abo.en_attente) t = 'Paiement en cours de vérification. Votre école sera activée dès sa validation.'; else { t = 'Installez votre école gratuitement : classes, élèves, anciens paiements. Activez-la pour encaisser.'; ton = 'bleu'; } } else if ((s === 'essai' || s === 'actif') && jours <= 7) t = `Votre ${s === 'essai' ? 'essai gratuit' : 'abonnement'} se termine ${jours === 0 ? "aujourd'hui" : jours === 1 ? 'demain' : `dans ${jours} jours`}.`;
   else if (s === 'grace') t = `Votre abonnement est terminé. Plus que ${g} jour${g > 1 ? 's' : ''} avant le passage en lecture seule.`;
   else if (s === 'expire') { t = "Abonnement expiré : vous pouvez consulter vos données, mais plus rien enregistrer."; ton = 'rouge'; } else if (s === 'suspendu') { t = 'Cet établissement est suspendu : contactez Scolaris.'; ton = 'rouge'; }
   if (!t && s === 'essai' && accueil && role === 'fondateur') { t = `Essai gratuit : il vous reste ${jours} jours.`; ton = 'bleu'; }
   if (!t) return null;
-  return <div className={`band-abo ${ton}`} role="status">{ton === 'bleu' ? <PiInfoFill aria-hidden="true" /> : <PiWarningCircleFill aria-hidden="true" />}<span>{t}</span>{role === 'fondateur' ? <Lien to="/abonnement" className="btn plein mini"><PiCrownSimpleFill aria-hidden="true" />{s === 'attente' ? (abo.en_attente ? 'Voir' : 'Payer') : s === 'essai' ? 'Acheter un abonnement' : 'Renouveler'}</Lien> : <small>Prévenez le fondateur.</small>}</div>;
+  return <div className={`band-abo ${ton}`} role="status">{ton === 'bleu' ? <PiInfoFill aria-hidden="true" /> : <PiWarningCircleFill aria-hidden="true" />}<span>{t}</span>{role === 'fondateur' ? <Lien to="/abonnement" className="btn plein mini"><PiCrownSimpleFill aria-hidden="true" />{s === 'attente' ? (abo.en_attente ? 'Voir' : 'Activer') : s === 'essai' ? 'Acheter un abonnement' : 'Renouveler'}</Lien> : <small>Prévenez le fondateur.</small>}</div>;
+}
+
+// École pas encore payée : fenêtre qui s'ouvre quand elle veut faire une action payante.
+export function FenetreActivation({ fermer }: { fermer: () => void }) {
+  const { abo, etab } = useApp();
+  const prix = abo?.prix_mois ? `${nb(abo.prix_mois)} ${symbole(abo.devise)}` : '';
+  return <Modale titre="" fermer={fermer}>
+    <div className="afa">
+      <span className="afa-ic vert"><PiCheckCircleFill aria-hidden="true" /></span>
+      <h2>{etab?.nom || 'Votre école'} est prête !</h2>
+      <p className="afa-s">Vos classes, vos élèves et vos anciens paiements sont dans Scolaris. Activez votre école pour passer à la suite.</p>
+      <div className="afa-l"><b>Avec l'abonnement, vous pourrez :</b>
+        <ul className="ok"><li><PiCheckBold aria-hidden="true" />Encaisser les nouveaux paiements</li><li><PiCheckBold aria-hidden="true" />Donner un reçu à chaque parent</li><li><PiCheckBold aria-hidden="true" />Relancer les retards par SMS</li></ul></div>
+      {prix && <p className="afa-p">À partir de <b>{prix}</b> par mois</p>}
+      <button type="button" className="btn plein" onClick={() => { fermer(); naviguer('/abonnement'); }}><PiCrownSimpleFill aria-hidden="true" />Activer mon école</button>
+      <button type="button" className="btn lien centre" onClick={fermer}>Continuer l'installation</button>
+    </div>
+  </Modale>;
 }
 
 // Fenêtre d'alerte de fin d'abonnement, pour le fondateur : 7, 3 et 1 jour(s) avant la fin, le jour même, puis chaque jour de la période de grâce.

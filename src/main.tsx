@@ -19,6 +19,7 @@ import { Abonnement, AideMenu, AlerteFinAbonnement, BandeauAbonnement, BoutonSup
 import { EspaceAdmin } from './admin';
 import { choisirPays } from './lib';
 import { prechargerTout } from './precharge';
+import { Bonnet, CarteFetes, DecoFetes, FenetreFetes, estFetes } from './noel';
 
 const STAFF = ['directeur', 'comptable', 'caissier', 'secretaire'];
 // Dernier champ : nouveauté (point bleu dans le menu). Les groupes de NOUVEAUX ont le badge « Nouveau ».
@@ -156,19 +157,21 @@ function Coque({ m, annees, recharger, abo }: any) {
   const nom = `${md.prenom || ''} ${md.nom || ''}`.trim() || s?.user?.email || etab.nom;
   const init = nom.split(/\s+/).slice(0, 2).map((x: string) => x[0]).join('').toUpperCase();
   const nd: any = notif.data || {};
+  const accueilFetes = estFetes() && (chemin === '/' || seg[0] === 'tableau');
   return (
     <Ctx.Provider value={ctx}>
-      <div className={`app${supportFlottant ? ' avec-support' : ''}${chemin.startsWith('/abonnement') || (seg[0] === 'parametres' && seg[1]) ? ' plein' : ''}${chemin === '/' || seg[0] === 'tableau' ? ' ondule' : ''}`}>
+      <div className={`app${supportFlottant ? ' avec-support' : ''}${chemin.startsWith('/abonnement') || (seg[0] === 'parametres' && seg[1]) ? ' plein' : ''}${chemin === '/' || seg[0] === 'tableau' ? ' ondule' : ''}${accueilFetes ? ' fetes' : ''}`}>
         {ouvert && <div className="voile" onClick={() => setO(false)} />}
         <aside className={ouvert ? 'menu ouvert' : 'menu'}>
-          <Lien to="/tableau" className="marque"><img src="/img/icone.png" alt="" /><Mot taille={26} /></Lien>
+          <Lien to="/tableau" className="marque"><Bonnet /><img src="/img/icone.png" alt="" /><Mot taille={26} /></Lien>
           <nav aria-label="Menu">{MENU.filter((x) => role === 'enseignant' ? ESP_ENS.includes(x[0]) : !ESP_ENS.slice(1).includes(x[0]) && (!x[3] || can(...x[3]))).map(([to, t, I, , cle, J, grp, nv], i, l) => { const on = chemin.startsWith(to); const K = on ? J || I : I; return <Fragment key={to}>{grp && grp !== l[i - 1]?.[6] && <small className="menu-g">{grp}{NOUVEAUX.includes(grp) && <b className="nouveau">Nouveau</b>}</small>}<Lien to={to} className={on ? 'actif' : ''}><span className="mi"><K aria-hidden="true" /></span><span>{role === 'enseignant' && to === '/tableau' ? 'Accueil' : t}</span>{cle && nd[cle] > 0 && <em>{nd[cle] > 999 ? '999+' : nd[cle]}</em>}{nv && !(cle && nd[cle] > 0) && <i className="pt-nv" aria-label="Nouveau" />}</Lien></Fragment>; })}</nav>
           <AideMenu /><div className="profil"><span className="av">{init}</span><div><b>{nom}</b><small>{ROLES[role]}</small></div><button onClick={auth.deconnexion} aria-label="Se déconnecter" title="Se déconnecter"><PiSignOutDuotone aria-hidden="true" /></button></div>
         </aside>
         <div className="corps">
           <div className="lignes" aria-hidden="true" />
+          {accueilFetes && <DecoFetes />}
           <header className="haut">
-            <img className="logo-tel" src="/img/icone.png" alt="" />
+            <span className="logo-tel-w"><img className="logo-tel" src="/img/icone.png" alt="" /><Bonnet petit /></span>
             <div className="ecole"><PiBuildingsDuotone aria-hidden="true" /><span className="ecole-mq">Scolaris</span><b>{etab.nom}</b></div>
             <div className="esp" />
             <SelAnnee className="bureau" />
@@ -177,7 +180,7 @@ function Coque({ m, annees, recharger, abo }: any) {
           </header>
           <BandeauReseau />
           <div className="zone-bandeau" ref={setZB} />
-          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{page}</main>{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />{activer && <FenetreActivation fermer={() => setActiver(false)} />}
+          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{accueilFetes && <CarteFetes />}{page}</main>{accueilFetes && !activer && <FenetreFetes eid={eid} ecole={etab.nom} />}{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />{activer && <FenetreActivation fermer={() => setActiver(false)} />}
         </div>
         <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} />
       </div>

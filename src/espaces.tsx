@@ -2,10 +2,11 @@
 import { PiCalendarCheckDuotone, PiCaretRightBold, PiEyeSlashDuotone, PiMoneyWavyDuotone, PiStudentDuotone, PiUserPlusDuotone, PiWarningCircleFill } from 'react-icons/pi';
 import { db, getSession } from './api';
 import { auj, dateFr, gnf, grouperClasses, nb, dv } from './lib';
+import { estFetes, estNouvelAn, salutFetes } from './noel';
 import { Avatar, Bandeau, Etat, Lien, SelAnnee, Tuile, Vague, useApp, useQ } from './ui';
 
 export const prenomUtil = () => { const md = getSession()?.user?.user_metadata || {}; return String(md.prenom || md.nom || '').trim(); };
-export const Bonjour = () => { const p = prenomUtil(); return <span className="hero-bj">Bonjour{p ? ` ${p}` : ''}</span>; };
+export const Bonjour = () => { const p = prenomUtil(); if (estFetes()) return <span className="hero-bj">{salutFetes()}{p ? <>, <b>{p}</b></> : ''} {estNouvelAn() ? '🎉' : '🎄'}</span>; return <span className="hero-bj">Bonjour{p ? ` ${p}` : ''}</span>; };
 const quand = (v: string) => { const j = String(v).slice(0, 10); if (j === auj()) return "aujourd'hui"; const h = new Date(Date.now() - 86400000).toISOString().slice(0, 10); return j === h ? 'hier' : dateFr(v); };
 const LIB_MOYEN: any = { especes: 'Espèces', orange_money: 'Orange Money', mtn_money: 'MTN Mobile Money', virement: 'Virement', depot: 'Dépôt bancaire', autre: 'Autre' };
 export const jourLong = () => { const s = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };

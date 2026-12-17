@@ -1,0 +1,23 @@
+# Vérifie chaque envoi : types TypeScript, tests des calculs, construction de l'application.
+name: Vérification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types TypeScript
+        run: npm run check
+      - name: Tests
+        run: npm test
+      - name: Construction
+        run: npm run build

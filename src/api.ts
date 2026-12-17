@@ -171,7 +171,16 @@ export const auth = {
     if (!s?.external?.google) throw new Error('La connexion avec Google n\'est pas encore activée');
     location.href = `${SUPA}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(location.origin + '/')}`;
   },
-  deconnexion: async () => { try { await appel('/auth/v1/logout', { method: 'POST' }); } catch { /* session déjà expirée */ } poser(null); viderCopies(); viderAttente(); },
+  deconnexion: async () => {
+    // Paiements saisis sans réseau : on essaie de les envoyer avant de fermer la session (ils seraient perdus sinon).
+    if (lireAttente().length) {
+      await envoyerAttente().catch(() => 0);
+      const reste = lireAttente().length;
+      if (reste && !confirm(`${reste} paiement${reste > 1 ? 's' : ''} saisi${reste > 1 ? 's' : ''} sans réseau ${reste > 1 ? "n'ont" : "n'a"} pas encore été envoyé${reste > 1 ? 's' : ''}.\n\nSi vous vous déconnectez maintenant, ${reste > 1 ? 'ils seront perdus' : 'il sera perdu'}. Reconnectez-vous au réseau et attendez l'envoi.\n\nSe déconnecter quand même ?`)) return;
+    }
+    try { await appel('/auth/v1/logout', { method: 'POST' }); } catch { /* session déjà expirée */ }
+    poser(null); viderCopies(); viderAttente();
+  },
   // Retour de lien e-mail ou Google : la session arrive dans l'adresse
   retour: async () => {
     const p = new URLSearchParams(location.hash.slice(1));

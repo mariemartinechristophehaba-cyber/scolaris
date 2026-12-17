@@ -255,7 +255,7 @@ export function Frais() {
             </section>}
             {sans.length > 0 && <div className="fr-alerte"><PiWarningCircleFill aria-hidden="true" /><span><b>{sans.length} classe{sans.length > 1 ? 's' : ''} sans frais</b> ({sans.slice(0, 3).map((x: any) => x.nom).join(', ')}{sans.length > 3 ? ` et ${sans.length - 3} autre${sans.length > 4 ? 's' : ''}` : ''}). Leurs élèves ne doivent rien tant que les frais ne sont pas fixés.</span></div>}
             {groupes.map(([n, cs]) => {
-              const ouv = (ouvert ?? niv) === n; const I = ICONES_NIV[n] || PiStudentDuotone; const ok = cs.filter((x: any) => parEleve(x.id) > 0).length; const el = cs.reduce((s: number, x: any) => s + Number(d.st[x.id]?.effectif || 0), 0);
+              const ouv = (ouvert ?? niv) === n; const I = ICONES_NIV[n] || PiStudentDuotone; const ok = cs.filter((x: any) => parEleve(x.id) > 0).length; const el = cs.reduce<number>((s: number, x: any) => s + Number(d.st[x.id]?.effectif || 0), 0);
               return <section key={n} className={`carte niv-c${ouv ? ' ouv' : ''}`}>
                 <button type="button" className="niv-h" aria-expanded={ouv} onClick={() => setOuv(ouv ? '' : n)}><span className={`niv-i ${n === 'Primaire' ? 'vert' : n === 'Collège' ? 'violet' : n === 'Lycée' ? 'orange' : 'bleu'}`}><I aria-hidden="true" /></span><span className="niv-t"><b>{n}</b><small>{cs.length} classe{cs.length > 1 ? 's' : ''}{fin ? `, ${nb(el)} élève${el > 1 ? 's' : ''}` : ''}</small></span>{ok < cs.length && <span className="niv-s att">{cs.length - ok} sans frais</span>}<PiCaretDownBold className="niv-f" aria-hidden="true" /></button>
                 {ouv && <ul className="fr-cl">{cs.map((x: any) => { const pe = parEleve(x.id); const s2 = d.st[x.id]; const pc = s2?.facture_net ? Math.round((s2.regle / s2.facture_net) * 100) : 0;
@@ -300,7 +300,7 @@ function DetailFrais({ c, niv, d, lib, pourDe, fin, edit, pe, retour, modifier }
 
 function FormTarif({ d, init, fermer, fini }: any) {
   const x = init.x; const e = useEnvoi();
-  const [classe, setC] = useState(init.classe || trierClasses(d.classes)[0].id); const [type, setT] = useState(x?.type_frais_id || d.types[1]?.id || d.types[0].id); const [montant, setM] = useState(x?.montant || 0);
+  const [classe, setC] = useState(init.classe || trierClasses<any>(d.classes)[0].id); const [type, setT] = useState(x?.type_frais_id || d.types[1]?.id || d.types[0].id); const [montant, setM] = useState(x?.montant || 0);
   const [tr, setTr] = useState<any[]>(x?.tarif_tranches?.length ? [...x.tarif_tranches].sort((a: any, b: any) => a.ordre - b.ordre).map((y: any) => ({ libelle: y.libelle, montant: y.montant, date_limite: y.date_limite })) : []);
   const som = tr.reduce((s, y) => s + y.montant, 0);
   const maj = (i: number, k: string, v: any) => setTr(tr.map((y, j) => (j === i ? { ...y, [k]: v } : y)));

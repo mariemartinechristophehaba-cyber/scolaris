@@ -3,11 +3,20 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "scripts": { "build": "node build.mjs" },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc -p .",
+    "test": "node tests/lancer.mjs"
+  },
   "dependencies": {
     "esbuild": "0.28.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-icons": "5.7.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "5.9"
   }
 }

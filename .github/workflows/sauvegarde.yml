@@ -1,0 +1,68 @@
+# Sauvegarde quotidienne de la base Supabase.
+# - Données : copie complète, chiffrée (AES-256) avec BACKUP_PASSPHRASE, gardée 30 jours dans les « Artifacts » de l'action.
+#   Le dépôt étant public, la copie n'est JAMAIS mise en clair : sans la phrase secrète, le fichier est illisible.
+# - Structure (tables, fonctions, règles de sécurité) : écrite en clair dans supabase/schema.sql sur la branche
+#   « schema-base » (pas de données personnelles dedans, et pas de déploiement Vercel déclenché).
+#
+# À configurer une fois dans GitHub > Settings > Secrets and variables > Actions :
+#   SUPABASE_DB_URL     chaîne de connexion « Session pooler » (Supabase > Connect), avec le mot de passe de la base
+#   BACKUP_PASSPHRASE   longue phrase secrète, à garder hors de GitHub (sans elle, impossible de relire la sauvegarde)
+#
+# Restaurer : télécharger l'artifact, puis
+#   gpg --decrypt scolaris-AAAA-MM-JJ.dump.gpg > scolaris.dump && pg_restore --no-owner -d "<base cible>" scolaris.dump
+name: Sauvegarde de la base
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: sauvegarde
+jobs:
+  sauvegarder:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Secrets présents ?
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Ajoutez les secrets SUPABASE_DB_URL et BACKUP_PASSPHRASE (voir l'en-tête de ce fichier)."; exit 1
+          fi
+      - name: Copie complète chiffrée
+        run: |
+          jour=$(date -u +%F)
+          docker run --rm -e PGURL="$SUPABASE_DB_URL" -v "$PWD:/out" postgres:17 \
+            sh -c 'pg_dump "$PGURL" --format=custom --no-owner --no-privileges \
+                     --schema=public --schema=app --schema=auth --schema=storage \
+                     --file=/out/scolaris.dump'
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+              --symmetric --cipher-algo AES256 --output "scolaris-$jour.dump.gpg" scolaris.dump
+          shred -u scolaris.dump
+          ls -l "scolaris-$jour.dump.gpg"
+          echo "JOUR=$jour" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scolaris-${{ env.JOUR }}
+          path: scolaris-${{ env.JOUR }}.dump.gpg
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: depot
+      - name: Structure de la base dans git (branche schema-base)
+        working-directory: depot
+        run: |
+          git fetch origin schema-base && git checkout schema-base || git checkout --orphan schema-base
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          mkdir -p supabase
+          docker run --rm -e PGURL="$SUPABASE_DB_URL" postgres:17 \
+            pg_dump "$PGURL" --schema-only --no-owner --schema=public --schema=app > supabase/schema.sql
+          git add supabase/schema.sql
+          if git diff --cached --quiet; then echo "Structure inchangée"; exit 0; fi
+          git -c user.name="Sauvegarde Scolaris" -c user.email="actions@users.noreply.github.com" \
+              commit -qm "Structure de la base au $JOUR"
+          git push origin schema-base

@@ -8,7 +8,7 @@
       "destination": "https://hezntpvvsukdlehpbqzs.supabase.co/functions/v1/qr?c=:c"
     },
     {
-      "source": "/((?!app\\.js|app\\.css|sw\\.js|img/|bienvenue|fonts/|manifest\\.json|robots\\.txt|sitemap\\.xml|api/).*)",
+      "source": "/((?!app\\.js|app\\.css|sw\\.js|img/|pixel\\.js|bienvenue|fonts/|manifest\\.json|robots\\.txt|sitemap\\.xml|api/).*)",
       "destination": "/index.html"
     }
   ],
@@ -34,7 +34,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://hezntpvvsukdlehpbqzs.supabase.co; font-src 'self'; connect-src 'self' https://hezntpvvsukdlehpbqzs.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' https://connect.facebook.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.facebook.com https://hezntpvvsukdlehpbqzs.supabase.co; font-src 'self'; connect-src 'self' https://hezntpvvsukdlehpbqzs.supabase.co https://www.facebook.com https://connect.facebook.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         {
           "key": "Strict-Transport-Security",

@@ -61,7 +61,7 @@ export function Confidentialite() {
     <h2>7. Vos droits</h2>
     <p>Chaque personne peut demander à voir, corriger ou supprimer les informations qui la concernent. Un parent s'adresse d'abord à l'école de son enfant ; l'école ou toute personne concernée peut aussi contacter l'équipe Scolaris sur WhatsApp, au numéro indiqué sur la page Abonnement.</p>
     <h2>8. Sur votre téléphone</h2>
-    <p>Scolaris garde seulement votre connexion et quelques choix d'affichage dans la mémoire de votre navigateur. Il n'y a pas de traceur publicitaire.</p>
+    <p>Scolaris garde seulement votre connexion et quelques choix d'affichage dans la mémoire de votre navigateur. Un outil de mesure de Meta (Facebook) compte les visites et les inscriptions venues de nos publicités. Il ne voit jamais les données des élèves, des parents ni les paiements.</p>
   </PageTexte>;
 }
 

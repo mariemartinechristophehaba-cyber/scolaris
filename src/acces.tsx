@@ -194,6 +194,7 @@ export function Inscription() {
       let ouvert = false;
       try { ouvert = await auth.inscription(f.email, f.m, { prenom: f.prenom.trim(), nom: f.nom.trim(), telephone: tr2, pays: f.pays, etablissement: f.ecole.trim(), ville: f.ville.trim(), quartier: f.quartier.trim(), tel_ecole: tel(f.telE), eleves: nb_, classes: Number(f.classes), niveaux: niv }); } catch (err) { try { sessionStorage.removeItem('scolaris_nouvelle'); } catch { /* ignoré */ } throw err; }
       try { sessionStorage.removeItem(BROUILLON); } catch { /* ignoré */ }
+      try { (window as any).fbq?.('track', 'CompleteRegistration'); } catch { /* ignoré */ }
       if (ouvert) naviguer('/tableau'); else { try { sessionStorage.removeItem('scolaris_nouvelle'); } catch { /* ignoré */ } setFin(true); }
     });
   };
@@ -288,7 +289,7 @@ export function PremierEtablissement({ fini }: any) {
     if (!nb_) return e.setE('Indiquez le nombre d’élèves');
     if (!Number(f.classes)) return e.setE('Indiquez le nombre de classes');
     if (!niv.length) return e.setE('Choisissez au moins un niveau');
-    e.envoyer(async () => { await db.rpc('creer_etablissement', { p_nom: f.ecole.trim(), p_ville: f.ville.trim(), p_telephone: tel(f.telE), p_details: { pays: f.pays, quartier: f.quartier.trim(), eleves: nb_, classes: Number(f.classes), niveaux: niv } }); fini(); });
+    e.envoyer(async () => { await db.rpc('creer_etablissement', { p_nom: f.ecole.trim(), p_ville: f.ville.trim(), p_telephone: tel(f.telE), p_details: { pays: f.pays, quartier: f.quartier.trim(), eleves: nb_, classes: Number(f.classes), niveaux: niv } }); try { (window as any).fbq?.('track', 'CompleteRegistration'); } catch { /* ignoré */ } fini(); });
   };
   if (pp) return <ChoixPays v={f.pays} fermer={() => setPp(false)} choisir={(cc: string) => { choisirPays(cc); setF({ ...f, pays: cc, ville: cc === f.pays ? f.ville : '', vl: !(VILLES_PAYS[cc] || []).length, telE: cc === f.pays ? f.telE : '' }); setPp(false); e.setE(''); }} />;
   if (pv) return <ChoixVille v={f.ville} pays={f.pays} fermer={() => setPv(false)} choisir={(v: string) => { setF({ ...f, ville: v, vl: false }); setPv(false); e.setE(''); }} autre={() => { setF({ ...f, ville: '', vl: true }); setPv(false); }} />;

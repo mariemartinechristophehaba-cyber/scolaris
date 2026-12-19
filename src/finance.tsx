@@ -1,3 +1,4 @@
+import { CarteFormation } from './formation';
 import { AideMenu } from './abonnement';
 import { PiFileArrowUpDuotone, PiLightbulbDuotone, PiCopyDuotone, PiPhoneSlashDuotone, PiChartLineUpDuotone, PiChalkboardDuotone, PiSparkleFill, PiCheckCircleDuotone, PiChecksBold } from 'react-icons/pi';
 import { useEffect, useState } from 'react';
@@ -117,6 +118,7 @@ function TableauFinance() {
         </div>
         <DemandeAvis />
         <CarteParrainage />
+        {fond && <CarteFormation />}
         {fond ? <ADecider retard={retard} echu={echu} sit={d.sit} cls={d.cls} /> : <BlocCompta />}
         {can('directeur', 'comptable') && !classe && !per && <Conseils sit={d.sit} pay={d.pay} resp={d.resp} nais={d.nais} cls={d.cls} encaisse={encaisse} frais={frais} />}
         <div className="rang">

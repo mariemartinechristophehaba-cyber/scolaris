@@ -3,6 +3,7 @@ import { PiCalendarCheckDuotone, PiCaretRightBold, PiEyeSlashDuotone, PiMoneyWav
 import { db, getSession } from './api';
 import { auj, dateFr, gnf, grouperClasses, nb, dv } from './lib';
 import { estFetes, estNouvelAn, salutFetes } from './noel';
+import { CarteFormation } from './formation';
 import { Avatar, Bandeau, Etat, Lien, SelAnnee, Tuile, Vague, useApp, useQ } from './ui';
 
 export const prenomUtil = () => { const md = getSession()?.user?.user_metadata || {}; return String(md.prenom || md.nom || '').trim(); };
@@ -46,6 +47,7 @@ export function TableauSecretaire() {
         <Lien to="/eleves?ajout=1" className="ea plein"><span className="gb-i"><PiUserPlusDuotone aria-hidden="true" /></span><b>Inscrire un élève</b></Lien>
         <Lien to="/paiements/nouveau" className="ea"><span className="gb-i"><PiMoneyWavyDuotone aria-hidden="true" /></span><b>Enregistrer un paiement</b></Lien>
       </div>
+      <CarteFormation />
       <div className="kpis k2">
         <div className="kpi"><div><Tuile i={PiStudentDuotone} ton="bleu" t={34} /><span>Élèves inscrits</span></div><span className="gnf"><b>{nb(l.length)}</b></span></div>
         <div className="kpi"><div><Tuile i={PiCalendarCheckDuotone} ton="vert" t={34} /><span>Inscrits ce mois</span></div><span className="gnf"><b>{nb(ceMois)}</b></span></div>
@@ -89,6 +91,7 @@ export function TableauCaissier() {
         <Vague />
       </section></Bandeau>
       <GrosBouton to="/paiements/nouveau" t="Enregistrer un paiement" s="Chercher l'élève, taper le montant" />
+      <CarteFormation />
       <section className="carte"><div className="tete-carte"><h2>Mes paiements d'aujourd'hui</h2><Lien to="/paiements" className="voir">Tout voir</Lien></div>
         {l.length === 0 ? <p className="note">Aucun paiement enregistré aujourd'hui.</p> : <ul className="lignes-e">{l.map((x) => <Ligne key={x.id} nom={`${x.nom} ${x.prenom}`} s={`${x.classe || ''} · ${etat(x)}`} droite={<b className={`le-m${x.statut === 'rejete' ? ' barre' : ''}`}>{nb(x.montant)}</b>} />)}</ul>}
       </section>
@@ -111,6 +114,7 @@ export function BlocCompta() {
   }, [annee.id]);
   return <>
     <GrosBouton to="/paiements/nouveau" t="Enregistrer un paiement" s="Espèces, Orange Money, MTN" />
+    <CarteFormation />
     <Etat q={q}>{(d: any) => <div className="rang r-ordre">
       <section className="carte c-large"><div className="tete-carte"><h2>Paiements à vérifier{d.p.length ? ` (${nb(d.p.length)})` : ''}</h2><Lien to="/paiements" className="voir">Tout voir</Lien></div>
         {d.p.length === 0 ? <p className="note">Rien à vérifier. Tout est à jour.</p> : <ul className="lignes-e">{d.p.slice(0, 3).map((x: any) => <Ligne key={x.id} nom={`${x.nom} ${x.prenom}`} s={`${x.classe || ''} · ${LIB_MOYEN[x.type_moyen] || x.moyen || ''} · ${dateFr(x.date_paiement).slice(0, 5)}`} droite={<b className="le-m">{nb(x.montant)}</b>} to="/paiements" />)}</ul>}</section>

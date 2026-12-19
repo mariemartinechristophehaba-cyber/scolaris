@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState } from 'react';
 import { capterParrain } from './parrainage';
 import { createRoot } from 'react-dom/client';
-import { PiChalkboard, PiChalkboardFill, PiReceipt, PiReceiptFill, PiMoneyWavy, PiMoneyWavyFill, PiBellRinging, PiBellRingingFill, PiChartLineUp, PiChartLineUpFill, PiFileArrowUp, PiFileArrowUpFill, PiClockCounterClockwise, PiClockCounterClockwiseFill, PiSealCheck, PiSealCheckFill, PiSquaresFour, PiSquaresFourFill, PiStudent, PiStudentFill, PiUsersThree, PiUsersThreeFill, PiWallet, PiWalletFill, PiGearSix, PiGearSixFill, PiDotsNine, PiBellSimpleDuotone, PiBuildingsDuotone, PiPlusBold, PiSignOutDuotone } from 'react-icons/pi';
+import { PiGraduationCap, PiGraduationCapFill, PiChalkboard, PiChalkboardFill, PiReceipt, PiReceiptFill, PiMoneyWavy, PiMoneyWavyFill, PiBellRinging, PiBellRingingFill, PiChartLineUp, PiChartLineUpFill, PiFileArrowUp, PiFileArrowUpFill, PiClockCounterClockwise, PiClockCounterClockwiseFill, PiSealCheck, PiSealCheckFill, PiSquaresFour, PiSquaresFourFill, PiStudent, PiStudentFill, PiUsersThree, PiUsersThreeFill, PiWallet, PiWalletFill, PiGearSix, PiGearSixFill, PiDotsNine, PiBellSimpleDuotone, PiBuildingsDuotone, PiPlusBold, PiSignOutDuotone } from 'react-icons/pi';
 import { auth, db, envoyerAttente, getSession, horsLigne, lireAttente, noterArrivee, poserLectureSeule, surReseau, surSession } from './api';
 import { PiWifiSlashBold, PiCloudArrowUpBold, PiUserPlus, PiUserPlusFill, PiArrowsClockwise, PiArrowsClockwiseFill, PiChalkboardTeacher, PiChalkboardTeacherFill, PiCamera, PiCameraFill, PiTreeStructure, PiTreeStructureFill, PiIdentificationCard, PiIdentificationCardFill, PiExam, PiExamFill, PiFileText, PiFileTextFill, PiMedal, PiMedalFill, PiHandCoins, PiHandCoinsFill, PiIdentificationBadge, PiIdentificationBadgeFill } from 'react-icons/pi';
 import { Cartes, Organigramme, Personnel, Photos, VerifCarte } from './personnel';
@@ -20,6 +20,7 @@ import { EspaceAdmin } from './admin';
 import { choisirPays } from './lib';
 import { prechargerTout } from './precharge';
 import { Bonnet, CarteFetes, DecoFetes, FenetreFetes, estFetes } from './noel';
+import { Formation } from './formation';
 
 const STAFF = ['directeur', 'comptable', 'caissier', 'secretaire'];
 // Dernier champ : nouveauté (point bleu dans le menu). Les groupes de NOUVEAUX ont le badge « Nouveau ».
@@ -29,6 +30,7 @@ const MENU: [string, string, any, string[]?, string?, any?, string?, boolean?][]
   ['/ma-classe', 'Ma classe', PiUsersThree, ['enseignant'], undefined, PiUsersThreeFill, 'Général'],
   ['/ma-carte', 'Ma carte', PiIdentificationBadge, ['enseignant'], undefined, PiIdentificationBadgeFill, 'Général'],
   ['/tableau', 'Tableau de bord', PiSquaresFour, undefined, undefined, PiSquaresFourFill, 'Général'],
+  ['/formation', 'Formation vidéo', PiGraduationCap, STAFF, undefined, PiGraduationCapFill, 'Général', true],
   ['/eleves', 'Élèves', PiStudent, undefined, undefined, PiStudentFill, 'Général'],
   ['/inscriptions', 'Inscription', PiUserPlus, ['directeur', 'secretaire'], undefined, PiUserPlusFill, 'Général'],
   ['/reinscriptions', 'Réinscription', PiArrowsClockwise, ['directeur', 'secretaire'], undefined, PiArrowsClockwiseFill, 'Général'],
@@ -107,7 +109,7 @@ function Coque({ m, annees, recharger, abo }: any) {
   const [activer, setActiver] = useState(false);
   useEffect(() => {
     if (!attente || role !== 'fondateur') return;
-    const LIBRE = /^\/(eleves|inscriptions|reinscriptions|classes|frais|importation|parametres|equipe|abonnement)(\/|$)/;
+    const LIBRE = /^\/(eleves|inscriptions|reinscriptions|classes|frais|importation|parametres|equipe|abonnement|formation)(\/|$)/;
     const f = (e: MouseEvent) => {
       const b = (e.target as Element)?.closest?.('a,button') as HTMLElement | null;
       if (!b || !b.closest('.app') || b.closest('.band-abo') || b.closest('.mod')) return;
@@ -127,6 +129,7 @@ function Coque({ m, annees, recharger, abo }: any) {
   const supportFlottant = seg[0] === 'parametres' && !seg[1];
   let page: any = <Tableau />;
   if (role === 'enseignant') page = seg[0] === 'parametres' && seg[1] === 'compte' ? <Parametres key="compte" vue="compte" /> : !annee ? <Parametres vue="compte" /> : seg[0] === 'ma-classe' ? <MaClasse /> : seg[0] === 'ma-carte' ? <MaCarte /> : <Tableau />;
+  else if (seg[0] === 'formation') page = <Formation n={seg[1]} key={seg[1] || 'accueil'} />;
   else if (!annee) page = <Parametres vue={seg[0] === 'parametres' ? seg[1] : 'annee'} />;
   else if (seg[0] === 'eleves' && seg[1]) page = <DetailEleve id={seg[1]} key={seg[1]} />;
   else if (seg[0] === 'eleves') page = <Eleves />;

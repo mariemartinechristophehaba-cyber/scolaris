@@ -1110,3 +1110,13 @@ main.vp{display:block;min-height:100vh;padding:0 0 110px;background:linear-gradi
 .co-res-t{text-align:center;font:600 17px var(--pop);margin-top:24px}
 .co-res{display:flex;justify-content:center;gap:14px;margin-top:12px}.co-res a{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;color:#fff;font-size:27px;box-shadow:0 10px 20px -10px rgba(7,26,82,.6)}.co-res .fb{background:#1877F2}.co-res .tk{background:#000}.co-res .yt{background:#E62117}
 .co-ic svg{display:block;width:30px;height:30px;margin:0;position:static;transform:none;flex:none}.co-ic.wa svg{color:#fff;fill:#fff}.co-res a svg{display:block;width:27px;height:27px;margin:0}.co{padding-bottom:30px}
+/* Accueil téléphone : en-tête plus compact (déc. 2026) */
+@media(max-width:860px){
+  .app.fetes .haut{padding-top:64px}.n-cad{height:60px}.n-sa{width:96px;top:-2px}
+  .hero{padding-bottom:40px}.hero-lab{margin-top:42px}.hero-g>.hero-bj{margin-top:40px}
+  .hero-val b{font-size:34px}.hero-val small{font-size:15px}
+  .jauge{width:88px;height:88px;margin-top:38px}
+}
+.fo-racc{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;background:#fff;border:1px solid var(--bord);border-radius:18px;box-shadow:var(--ombre);color:var(--encre)}.fo-racc>span:nth-child(2){flex:1;display:grid;gap:2px}.fo-racc b{font:600 15.5px var(--pop)}.fo-racc small{color:var(--gris);font-size:13px}.fo-racc>svg{color:var(--gris);font-size:16px}
+.fo-racc-i{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--ciel);color:var(--bleu);font-size:24px;flex:none}.fo-racc-i svg{width:24px;height:24px;margin:0}
+@media(min-width:861px){.fo-racc{max-width:640px}}

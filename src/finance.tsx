@@ -4,6 +4,7 @@ import { PiFileArrowUpDuotone, PiLightbulbDuotone, PiCopyDuotone, PiPhoneSlashDu
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PiArrowsLeftRightBold, PiBooksDuotone, PiBusDuotone, PiFilePdfDuotone, PiFileXlsDuotone, PiHouseLineDuotone, PiLightningDuotone, PiUsersThreeDuotone, PiBankDuotone, PiCalendarCheckDuotone, PiCalendarDotsFill, PiChartBarFill, PiCheckBold, PiMagnifyingGlassBold, PiMoneyDuotone, PiPaperclipDuotone, PiPlusBold, PiReceiptDuotone, PiShieldCheckDuotone, PiCheckCircleFill, PiCircleHalfFill, PiClockCountdownFill, PiCoinsDuotone, PiHandCoinsDuotone, PiHourglassMediumDuotone, PiMoneyWavyDuotone, PiPiggyBankDuotone, PiShoppingCartDuotone, PiStudentDuotone, PiTrendUpBold, PiUserPlusDuotone, PiWalletDuotone, PiWarningCircleFill, PiWarningDuotone, PiXCircleFill } from 'react-icons/pi';
+import { CarteConseiller } from './conseiller';
 import { db, envoyerAttente, horsLigne, lireAttente, mettreEnAttente, retirerAttente, surReseau } from './api';
 import { Anneau, Barres, Cumul, Jauge, Segments } from './charts';
 import { fichesAVerifier, prevision, auj, dateFr, entier, gnf, grouperClasses, heure, moisAnnee, nb, parMois, telechargerExcel, dv } from './lib';
@@ -117,6 +118,7 @@ function TableauFinance() {
             : <div className="kpi"><div><Tuile i={PiWalletDuotone} ton="violet" t={34} /><span>Argent en caisse</span></div><Gnf n={d.t.tresorerie} /></div>}
         </div>
         <DemandeAvis />
+        {can('fondateur', 'directeur', 'comptable') && <CarteConseiller />}
         <CarteParrainage />
         {fond && <CarteFormation />}
         {fond ? <ADecider retard={retard} echu={echu} sit={d.sit} cls={d.cls} /> : <BlocCompta />}

@@ -17,42 +17,45 @@ import { ReprisePaiements } from './reprise';
 import { Activite, Equipe } from './equipe';
 import { Abonnement, AideMenu, AlerteFinAbonnement, BandeauAbonnement, BoutonSupport, FenetreActivation } from './abonnement';
 import { EspaceAdmin } from './admin';
+import { HiAcademicCap, HiArrowPath, HiArrowUpTray, HiBanknotes, HiBellAlert, HiBriefcase, HiBuildingLibrary, HiCamera, HiChartPie, HiCheckBadge, HiClock, HiCog6Tooth, HiDocumentCurrencyDollar, HiDocumentText, HiIdentification, HiOutlineAcademicCap, HiOutlineArrowPath, HiOutlineArrowUpTray, HiOutlineBanknotes, HiOutlineBars3, HiOutlineBell, HiOutlineBellAlert, HiOutlineBriefcase, HiOutlineBuildingLibrary, HiOutlineBuildingOffice2, HiOutlineCamera, HiOutlineChartPie, HiOutlineCheckBadge, HiOutlineClock, HiOutlineCog6Tooth, HiOutlineDocumentCurrencyDollar, HiOutlineDocumentText, HiOutlineIdentification, HiOutlinePencilSquare, HiOutlinePlayCircle, HiOutlineQrCode, HiOutlineReceiptPercent, HiOutlineRectangleGroup, HiOutlineSparkles, HiOutlineSquares2X2, HiOutlineTrophy, HiOutlineUserGroup, HiOutlineUserPlus, HiOutlineWallet, HiPencilSquare, HiPlayCircle, HiPlus, HiQrCode, HiReceiptPercent, HiRectangleGroup, HiSparkles, HiSquares2X2, HiTrophy, HiUserGroup, HiUserPlus, HiWallet } from 'react-icons/hi2';
 import { choisirPays } from './lib';
 import { prechargerTout } from './precharge';
 import { Bonnet, CarteFetes, DecoFetes, FenetreFetes, estFetes } from './noel';
 import { Formation } from './formation';
+import { Conseiller } from './conseiller';
 
 const STAFF = ['directeur', 'comptable', 'caissier', 'secretaire'];
 // Dernier champ : nouveauté (point bleu dans le menu). Les groupes de NOUVEAUX ont le badge « Nouveau ».
 const NOUVEAUX = ['Personnel', 'Pédagogie'];
 const ESP_ENS = ['/tableau', '/ma-classe', '/ma-carte'];
 const MENU: [string, string, any, string[]?, string?, any?, string?, boolean?][] = [
-  ['/ma-classe', 'Ma classe', PiUsersThree, ['enseignant'], undefined, PiUsersThreeFill, 'Général'],
-  ['/ma-carte', 'Ma carte', PiIdentificationBadge, ['enseignant'], undefined, PiIdentificationBadgeFill, 'Général'],
-  ['/tableau', 'Tableau de bord', PiSquaresFour, undefined, undefined, PiSquaresFourFill, 'Général'],
-  ['/formation', 'Formation vidéo', PiGraduationCap, STAFF, undefined, PiGraduationCapFill, 'Général', true],
-  ['/eleves', 'Élèves', PiStudent, undefined, undefined, PiStudentFill, 'Général'],
-  ['/inscriptions', 'Inscription', PiUserPlus, ['directeur', 'secretaire'], undefined, PiUserPlusFill, 'Général'],
-  ['/reinscriptions', 'Réinscription', PiArrowsClockwise, ['directeur', 'secretaire'], undefined, PiArrowsClockwiseFill, 'Général'],
-  ['/classes', 'Classes', PiChalkboard, undefined, undefined, PiChalkboardFill, 'Général'],
-  ['/personnel', 'Fiches du personnel', PiChalkboardTeacher, undefined, undefined, PiChalkboardTeacherFill, 'Personnel', true],
-  ['/photos', "Photos d'identité", PiCamera, undefined, undefined, PiCameraFill, 'Personnel', true],
-  ['/organigramme', 'Organigramme', PiTreeStructure, undefined, undefined, PiTreeStructureFill, 'Personnel', true],
-  ['/cartes', 'Cartes scolaires', PiIdentificationCard, undefined, undefined, PiIdentificationCardFill, 'Personnel', true],
-  ['/notes', 'Notes mensuelles', PiExam, ['directeur', 'secretaire', 'enseignant'], undefined, PiExamFill, 'Pédagogie', true],
-  ['/bulletins', 'Bulletins de notes', PiFileText, ['directeur', 'secretaire', 'enseignant'], undefined, PiFileTextFill, 'Pédagogie', true],
-  ['/satisfecits', 'Satisfecits & attestations', PiMedal, ['directeur', 'secretaire', 'enseignant'], undefined, PiMedalFill, 'Pédagogie', true],
-  ['/frais', 'Frais scolaires', PiReceipt, ['directeur', 'comptable', 'caissier'], undefined, PiReceiptFill, 'Finances'],
-  ['/paiements', 'Paiements', PiMoneyWavy, STAFF, 'attente', PiMoneyWavyFill, 'Finances'],
-  ['/depenses', 'Dépenses', PiWallet, ['directeur', 'comptable', 'caissier'], undefined, PiWalletFill, 'Finances'],
-  ['/relances', 'Relances', PiBellRinging, ['directeur', 'comptable', 'caissier'], 'retard', PiBellRingingFill, 'Finances'],
-  ['/paie', 'Bulletins de paie', PiHandCoins, ['directeur', 'comptable'], undefined, PiHandCoinsFill, 'Finances', true],
-  ['/rapports', 'Rapports', PiChartLineUp, ['directeur', 'comptable'], undefined, PiChartLineUpFill, 'Finances'],
-  ['/importation', 'Importation', PiFileArrowUp, ['directeur', 'secretaire'], undefined, PiFileArrowUpFill, 'Administration'],
-  ['/equipe', 'Équipe', PiUsersThree, ['fondateur'], undefined, PiUsersThreeFill, 'Administration'],
-  ['/activite', 'Qui a fait quoi', PiClockCounterClockwise, ['fondateur'], undefined, PiClockCounterClockwiseFill, 'Administration'],
-  ['/abonnement', 'Abonnement', PiSealCheck, ['fondateur'], undefined, PiSealCheckFill, 'Administration'],
-  ['/parametres', 'Paramètres', PiGearSix, undefined, undefined, PiGearSixFill, 'Administration'],
+  ['/ma-classe', 'Ma classe', HiOutlineUserGroup, ['enseignant'], undefined, HiUserGroup, 'Général'],
+  ['/ma-carte', 'Ma carte', HiOutlineIdentification, ['enseignant'], undefined, HiIdentification, 'Général'],
+  ['/tableau', 'Tableau de bord', HiOutlineSquares2X2, undefined, undefined, HiSquares2X2, 'Général'],
+  ['/conseiller', 'Conseiller IA', HiOutlineSparkles, ['fondateur', 'directeur', 'comptable'], undefined, HiSparkles, 'Général', true],
+  ['/formation', 'Formation vidéo', HiOutlinePlayCircle, STAFF, undefined, HiPlayCircle, 'Général', true],
+  ['/eleves', 'Élèves', HiOutlineAcademicCap, undefined, undefined, HiAcademicCap, 'Général'],
+  ['/inscriptions', 'Inscription', HiOutlineUserPlus, ['directeur', 'secretaire'], undefined, HiUserPlus, 'Général'],
+  ['/reinscriptions', 'Réinscription', HiOutlineArrowPath, ['directeur', 'secretaire'], undefined, HiArrowPath, 'Général'],
+  ['/classes', 'Classes', HiOutlineBuildingLibrary, undefined, undefined, HiBuildingLibrary, 'Général'],
+  ['/personnel', 'Fiches du personnel', HiOutlineBriefcase, undefined, undefined, HiBriefcase, 'Personnel', true],
+  ['/photos', "Photos d'identité", HiOutlineCamera, undefined, undefined, HiCamera, 'Personnel', true],
+  ['/organigramme', 'Organigramme', HiOutlineRectangleGroup, undefined, undefined, HiRectangleGroup, 'Personnel', true],
+  ['/cartes', 'Cartes scolaires', HiOutlineQrCode, undefined, undefined, HiQrCode, 'Personnel', true],
+  ['/notes', 'Notes mensuelles', HiOutlinePencilSquare, ['directeur', 'secretaire', 'enseignant'], undefined, HiPencilSquare, 'Pédagogie', true],
+  ['/bulletins', 'Bulletins de notes', HiOutlineDocumentText, ['directeur', 'secretaire', 'enseignant'], undefined, HiDocumentText, 'Pédagogie', true],
+  ['/satisfecits', 'Satisfecits & attestations', HiOutlineTrophy, ['directeur', 'secretaire', 'enseignant'], undefined, HiTrophy, 'Pédagogie', true],
+  ['/frais', 'Frais scolaires', HiOutlineReceiptPercent, ['directeur', 'comptable', 'caissier'], undefined, HiReceiptPercent, 'Finances'],
+  ['/paiements', 'Paiements', HiOutlineBanknotes, STAFF, 'attente', HiBanknotes, 'Finances'],
+  ['/depenses', 'Dépenses', HiOutlineWallet, ['directeur', 'comptable', 'caissier'], undefined, HiWallet, 'Finances'],
+  ['/relances', 'Relances', HiOutlineBellAlert, ['directeur', 'comptable', 'caissier'], 'retard', HiBellAlert, 'Finances'],
+  ['/paie', 'Bulletins de paie', HiOutlineDocumentCurrencyDollar, ['directeur', 'comptable'], undefined, HiDocumentCurrencyDollar, 'Finances', true],
+  ['/rapports', 'Rapports', HiOutlineChartPie, ['directeur', 'comptable'], undefined, HiChartPie, 'Finances'],
+  ['/importation', 'Importation', HiOutlineArrowUpTray, ['directeur', 'secretaire'], undefined, HiArrowUpTray, 'Administration'],
+  ['/equipe', 'Équipe', HiOutlineUserGroup, ['fondateur'], undefined, HiUserGroup, 'Administration'],
+  ['/activite', 'Qui a fait quoi', HiOutlineClock, ['fondateur'], undefined, HiClock, 'Administration'],
+  ['/abonnement', 'Abonnement', HiOutlineCheckBadge, ['fondateur'], undefined, HiCheckBadge, 'Administration'],
+  ['/parametres', 'Paramètres', HiOutlineCog6Tooth, undefined, undefined, HiCog6Tooth, 'Administration'],
 ];
 const ROLES: any = { fondateur: 'Fondateur', directeur: 'Directeur', comptable: 'Comptable', caissier: 'Caissier', secretaire: 'Secrétaire', enseignant: 'Enseignant' };
 
@@ -60,14 +63,14 @@ function BarreBas({ chemin, can, role, ouvrir }: any) {
   const fin = can(...STAFF);
   const it = (to: string, t: string, I: any, J: any) => { const on = chemin.startsWith(to); const K = on ? J : I; return <Lien to={to} className={on ? 'on' : ''}><K aria-hidden="true" /><span>{t}</span></Lien>; };
   // Un enseignant ne voit que son espace.
-  if (role === 'enseignant') return <nav className="barre-bas" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }} aria-label="Navigation principale">{it('/tableau', 'Accueil', PiSquaresFour, PiSquaresFourFill)}{it('/ma-classe', 'Ma classe', PiUsersThree, PiUsersThreeFill)}{it('/ma-carte', 'Ma carte', PiIdentificationBadge, PiIdentificationBadgeFill)}<button type="button" onClick={ouvrir}><PiDotsNine aria-hidden="true" /><span>Menu</span></button></nav>;
+  if (role === 'enseignant') return <nav className="barre-bas" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }} aria-label="Navigation principale">{it('/tableau', 'Accueil', HiOutlineSquares2X2, HiSquares2X2)}{it('/ma-classe', 'Ma classe', HiOutlineUserGroup, HiUserGroup)}{it('/ma-carte', 'Ma carte', HiOutlineIdentification, HiIdentification)}<button type="button" onClick={ouvrir}><HiOutlineBars3 aria-hidden="true" /><span>Menu</span></button></nav>;
   return (
     <nav className="barre-bas" aria-label="Navigation principale">
-      {it('/tableau', 'Accueil', PiSquaresFour, PiSquaresFourFill)}
-      {it('/eleves', 'Élèves', PiStudent, PiStudentFill)}
-      {role === 'fondateur' ? it('/rapports', 'Rapports', PiChartLineUp, PiChartLineUpFill) : fin ? <Lien to="/paiements/nouveau" className="fab" aria-label="Enregistrer un paiement"><PiPlusBold aria-hidden="true" /></Lien> : it('/classes', 'Classes', PiUsersThree, PiUsersThreeFill)}
-      {fin ? it('/paiements', 'Paiements', PiMoneyWavy, PiMoneyWavyFill) : it('/parametres', 'Paramètres', PiGearSix, PiGearSixFill)}
-      <button type="button" onClick={ouvrir}><PiDotsNine aria-hidden="true" /><span>Menu</span></button>
+      {it('/tableau', 'Accueil', HiOutlineSquares2X2, HiSquares2X2)}
+      {it('/eleves', 'Élèves', HiOutlineAcademicCap, HiAcademicCap)}
+      {role === 'fondateur' ? it('/rapports', 'Rapports', HiOutlineChartPie, HiChartPie) : fin ? <Lien to="/paiements/nouveau" className="fab" aria-label="Enregistrer un paiement"><HiPlus aria-hidden="true" /></Lien> : it('/classes', 'Classes', HiOutlineUserGroup, HiUserGroup)}
+      {fin ? it('/paiements', 'Paiements', HiOutlineBanknotes, HiBanknotes) : it('/parametres', 'Paramètres', HiOutlineCog6Tooth, HiCog6Tooth)}
+      <button type="button" onClick={ouvrir}><HiOutlineBars3 aria-hidden="true" /><span>Menu</span></button>
     </nav>
   );
 }
@@ -129,6 +132,7 @@ function Coque({ m, annees, recharger, abo }: any) {
   const supportFlottant = seg[0] === 'parametres' && !seg[1];
   let page: any = <Tableau />;
   if (role === 'enseignant') page = seg[0] === 'parametres' && seg[1] === 'compte' ? <Parametres key="compte" vue="compte" /> : !annee ? <Parametres vue="compte" /> : seg[0] === 'ma-classe' ? <MaClasse /> : seg[0] === 'ma-carte' ? <MaCarte /> : <Tableau />;
+  else if (seg[0] === 'conseiller' && can('fondateur', 'directeur', 'comptable')) page = <Conseiller />;
   else if (seg[0] === 'formation') page = <Formation n={seg[1]} key={seg[1] || 'accueil'} />;
   else if (!annee) page = <Parametres vue={seg[0] === 'parametres' ? seg[1] : 'annee'} />;
   else if (seg[0] === 'eleves' && seg[1]) page = <DetailEleve id={seg[1]} key={seg[1]} />;
@@ -175,11 +179,11 @@ function Coque({ m, annees, recharger, abo }: any) {
           {accueilFetes && <DecoFetes />}
           <header className="haut">
             <span className="logo-tel-w"><img className="logo-tel" src="/img/icone.png" alt="" /><Bonnet petit /></span>
-            <div className="ecole"><PiBuildingsDuotone aria-hidden="true" /><span className="ecole-mq">Scolaris</span><b>{etab.nom}</b></div>
+            <div className="ecole"><HiOutlineBuildingOffice2 aria-hidden="true" /><span className="ecole-mq">Scolaris</span><b>{etab.nom}</b></div>
             <div className="esp" />
             <SelAnnee className="bureau" />
             <div className="zone-filtres" ref={setZF} />
-            <AideMenu haut /><Lien to={can('directeur', 'comptable', 'caissier') ? '/relances' : '/paiements'} className="cloche" aria-label="Notifications"><PiBellSimpleDuotone aria-hidden="true" />{nd.attente > 0 && <i>{nd.attente > 99 ? '99+' : nd.attente}</i>}</Lien>
+            <AideMenu haut /><Lien to={can('directeur', 'comptable', 'caissier') ? '/relances' : '/paiements'} className="cloche" aria-label="Notifications"><HiOutlineBell aria-hidden="true" />{nd.attente > 0 && <i>{nd.attente > 99 ? '99+' : nd.attente}</i>}</Lien>
           </header>
           <BandeauReseau />
           <div className="zone-bandeau" ref={setZB} />

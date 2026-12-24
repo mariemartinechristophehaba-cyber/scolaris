@@ -1,3 +1,4 @@
+import { HiSparkles, HiArrowRight } from 'react-icons/hi2';
 import { PiChatCircleDotsFill } from 'react-icons/pi';
 import { useEffect, useState } from 'react';
 import { PiLockKeyFill, PiSparkleFill, PiXBold } from 'react-icons/pi';
@@ -119,7 +120,14 @@ function CarteSms({ abo, pk, acheter }: any) {
   </section>;
 }
 
-
+// Conseiller IA dans l'abonnement : inclus pour l'instant (IA gratuite de Google), crédits en plus plus tard.
+function CarteIA() {
+  return <section className="abp-sms abp-ia">
+    <div className="as-h"><span className="abp-tuile ia"><HiSparkles /></span><div><b>Conseiller IA</b><small>Vos questions, vos chiffres, en quelques secondes</small></div><em className="as-ok">Inclus</em></div>
+    <p className="as-info"><HiSparkles aria-hidden="true" />Le conseiller est offert avec votre abonnement pendant le lancement. Bientôt, vous pourrez ajouter des crédits IA pour poser plus de questions.</p>
+    <button type="button" className="as-btn" disabled><span><b>Ajouter des crédits IA</b><small>Bientôt disponible</small></span><HiArrowRight aria-hidden="true" /></button>
+  </section>;
+}
 
 // Attente de la confirmation Chariow : même style que la création de l'école (écran bleu, anneau qui avance).
 function AttentePaiement({ plan, sms, essais, quitter }: any) {
@@ -277,7 +285,7 @@ export function Abonnement() {
               <ul className="fp-gar"><li><PiLockKeyFill aria-hidden="true" />Paiement sécurisé, Mobile Money et carte</li><li><PiCheckCircleFill aria-hidden="true" />Activation automatique après le paiement</li><li><PiWhatsappLogoFill aria-hidden="true" />Support humain en français</li></ul>
               <div className="fp-liens"><button type="button" className="abp-lien" onClick={() => { setPer(d0); aller(3); }}>J'ai déjà payé</button>{lienHist}{abo.situation === 'attente' && <button type="button" className="abp-lien" onClick={auth.deconnexion}>Se déconnecter</button>}</div>
             </section>
-            <CarteSms abo={abo} pk={pk} acheter={() => { setPer('sms'); if (pk.lien) payer('sms'); else aller(2); }} />
+            <div className="abp-cartes"><CarteSms abo={abo} pk={pk} acheter={() => { setPer('sms'); if (pk.lien) payer('sms'); else aller(2); }} /><CarteIA /></div>
           </div>
         </div>
         {hist && <Historique abo={abo} fermer={() => setHist(false)} />}
@@ -313,7 +321,7 @@ export function Abonnement() {
           <button type="button" className="abp-lien" onClick={() => { setPer(d0); aller(3); }}>J'ai déjà payé</button>
         </>}
         <div className="fo-suite">
-          <CarteSms abo={abo} pk={pk} acheter={() => { setPer('sms'); if (pk.lien) payer('sms'); else aller(2); }} />
+          <div className="abp-cartes"><CarteSms abo={abo} pk={pk} acheter={() => { setPer('sms'); if (pk.lien) payer('sms'); else aller(2); }} /><CarteIA /></div>
           {lienHist}
           {abo.situation === 'attente' && <button type="button" className="abp-lien" onClick={auth.deconnexion}>Se déconnecter</button>}
         </div>

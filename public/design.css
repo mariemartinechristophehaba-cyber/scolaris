@@ -251,3 +251,8 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .cs-attente{display:flex;align-items:center;gap:5px;color:var(--gris);font-size:13.5px}.cs-attente i{width:7px;height:7px;border-radius:50%;background:#9AA6C2;animation:cs-p 1s infinite ease-in-out}.cs-attente i:nth-child(2){animation-delay:.15s}.cs-attente i:nth-child(3){animation-delay:.3s}.cs-attente span{margin-left:6px}
 @keyframes cs-p{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 .cs-saisie button:disabled{opacity:.5;cursor:default}.cs-sugg button:disabled{opacity:.6}
+.abp-tuile.ia{background:linear-gradient(135deg,#7C5CFF,#1557F0 60%,#12B76A)!important;color:#fff}.abp-tuile.ia svg{width:28px;height:28px;color:#fff}
+.abp-ia{border-color:#E5DEFF}.abp-ia .as-info svg{color:#5B3FD6}.abp-ia .as-btn:disabled{opacity:.6;cursor:default}
+.abp-cartes{display:grid;gap:16px;align-content:start;min-width:0}
+.fp-meil{white-space:nowrap}
+.fp-badge{white-space:nowrap}

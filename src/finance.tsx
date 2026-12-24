@@ -188,8 +188,8 @@ function Conseils({ sit, pay, resp, nais, cls, encaisse, frais }: any) {
 
 const ORDRE_M = ['especes', 'virement', 'depot', 'orange_money', 'mtn_money', 'autre'];
 const TuileMoyen = ({ type }: { type: string }) => {
-  if (type === 'orange_money') return <span className="tuile t-om">OM</span>;
-  if (type === 'mtn_money') return <span className="tuile t-mtn">MoMo</span>;
+  if (type === 'orange_money') return <span className="tuile t-logo t-om"><img src="/img/paiement/orange-money.png" alt="" /></span>;
+  if (type === 'mtn_money') return <span className="tuile t-logo t-mtn"><img src="/img/paiement/mtn-money.png" alt="" /></span>;
   return <Tuile i={type === 'especes' ? PiMoneyDuotone : type === 'autre' ? PiWalletDuotone : PiBankDuotone} ton={type === 'especes' ? 'vert' : 'bleu'} />;
 };
 

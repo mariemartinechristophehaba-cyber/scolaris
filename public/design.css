@@ -199,3 +199,8 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
   .hero .hero-g>:first-child{font-size:17px;font-weight:600;color:#fff;min-height:30px;display:flex;align-items:center}
   .hero .jauge{margin-top:38px}
 }
+@media(max-width:860px){
+  .barre-bas{left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));padding:9px 8px 0;border:0;border-top:1px solid var(--trait);border-radius:22px 22px 0 0;background:rgba(255,255,255,.96);box-shadow:0 -10px 30px -18px rgba(11,23,54,.3)}
+}
+.kpis .kpi>span,.kpis .kpi .rg{align-self:flex-start;margin:0!important}
+.fp-grille li,.fp-grille p,.fp-grille span{text-wrap:pretty}

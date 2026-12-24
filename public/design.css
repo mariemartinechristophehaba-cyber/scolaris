@@ -266,3 +266,18 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
   .app.fetes .n-tog{top:auto;bottom:-6px;left:auto;right:0}
 }
 @media(max-width:860px){.hero .hero-g>:first-child{display:block;line-height:30px}}
+
+/* ---------- En-têtes de page avec filtres (cartes, notes, bulletins, satisfecits, paie…) sur fond clair ---------- */
+@media(max-width:860px){.tete-page{flex-wrap:wrap}.tete-page:has(> .retour-v){flex-wrap:nowrap}}
+.tn-t small{color:var(--gris)}
+.tete-n .cherche{background:#fff;border:1px solid var(--trait);color:var(--gris)}
+.tete-n .cherche input{color:var(--encre)}.tete-n .cherche input::placeholder{color:var(--gris2)}
+.tete-n .puces-f button,.tete-n .puces-cb button,.tete-n .puces-cl button{background:#fff;border:1px solid var(--trait);color:var(--encre)}
+.tete-n .puces-f .on,.tete-n .puces-cl .on{background:var(--nuit);border-color:var(--nuit);color:#fff}
+.tete-n .puces-cb .on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.tete-n .seg-gris{background:#EEF1F7}.tete-n .seg-gris button{color:var(--gris)}.tete-n .seg-gris .on{background:#fff;color:var(--encre);box-shadow:0 1px 3px rgba(11,23,54,.12)}
+.tete-n .puces-mois button{background:#fff;border-color:var(--trait);color:var(--gris)}
+.tete-n .puces-mois .on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.tn-a .btn.plein{background:var(--btn);color:#fff}
+/* Académie : titres blancs sur fond bleu nuit */
+.ac-hero h1,.ac-hero h2,.ac-hero-t,.ac-hero b{color:#fff}

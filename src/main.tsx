@@ -32,7 +32,7 @@ const MENU: [string, string, any, string[]?, string?, any?, string?, boolean?][]
   ['/ma-classe', 'Ma classe', HiOutlineUserGroup, ['enseignant'], undefined, HiUserGroup, 'Général'],
   ['/ma-carte', 'Ma carte', HiOutlineIdentification, ['enseignant'], undefined, HiIdentification, 'Général'],
   ['/tableau', 'Tableau de bord', HiOutlineSquares2X2, undefined, undefined, HiSquares2X2, 'Général'],
-  ['/conseiller', 'Conseiller IA', HiOutlineSparkles, ['fondateur', 'directeur', 'comptable'], undefined, HiSparkles, 'Général', true],
+  ['/conseiller', 'Scola, conseiller IA', HiOutlineSparkles, ['fondateur', 'directeur', 'comptable'], undefined, HiSparkles, 'Général', true],
   ['/formation', 'Formation vidéo', HiOutlinePlayCircle, STAFF, undefined, HiPlayCircle, 'Général', true],
   ['/eleves', 'Élèves', HiOutlineAcademicCap, undefined, undefined, HiAcademicCap, 'Général'],
   ['/inscriptions', 'Inscription', HiOutlineUserPlus, ['directeur', 'secretaire'], undefined, HiUserPlus, 'Général'],

@@ -123,8 +123,8 @@ function CarteSms({ abo, pk, acheter }: any) {
 // Conseiller IA dans l'abonnement : inclus pour l'instant (IA gratuite de Google), crédits en plus plus tard.
 function CarteIA() {
   return <section className="abp-sms abp-ia">
-    <div className="as-h"><span className="abp-tuile ia"><HiSparkles /></span><div><b>Conseiller IA</b><small>Vos questions, vos chiffres, en quelques secondes</small></div><em className="as-ok">Inclus</em></div>
-    <p className="as-info"><HiSparkles aria-hidden="true" />Le conseiller est offert avec votre abonnement pendant le lancement. Bientôt, vous pourrez ajouter des crédits IA pour poser plus de questions.</p>
+    <div className="as-h"><span className="abp-tuile ia"><HiSparkles /></span><div><b>Scola, conseiller IA</b><small>Vos questions, vos chiffres, en quelques secondes</small></div><em className="as-ok">Inclus</em></div>
+    <p className="as-info"><HiSparkles aria-hidden="true" />Scola est offert avec votre abonnement pendant le lancement. Bientôt, vous pourrez ajouter des crédits IA pour lui poser plus de questions.</p>
     <button type="button" className="as-btn" disabled><span><b>Ajouter des crédits IA</b><small>Bientôt disponible</small></span><HiArrowRight aria-hidden="true" /></button>
   </section>;
 }

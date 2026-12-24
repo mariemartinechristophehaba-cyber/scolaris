@@ -30,7 +30,7 @@ Deno.serve(async (req: Request) => {
   const question = String(b?.question ?? '').trim().slice(0, 500);
   const annee = String(b?.annee_id ?? '');
   if (!question || !UUID.test(annee)) return rep({ message: 'Question ou année manquante' }, 400);
-  if (!CLE) return rep({ code: 'pas_active', message: "Le conseiller n'est pas encore activé." }, 503);
+  if (!CLE) return rep({ code: 'pas_active', message: "Scola n'est pas encore activé." }, 503);
 
   try {
     // Qui appelle, et pour quelle école : l'année doit appartenir à une école dont il est membre actif avec un rôle autorisé.
@@ -56,7 +56,7 @@ ${lignes.join('\n')}
 Plus gros retards :
 ${gros.join('\n') || '- aucun'}`;
 
-    const consigne = `Tu es le Conseiller IA de Scolaris, une application de gestion des frais scolaires pour les écoles d'Afrique. Tu parles à un responsable de l'école (fondateur, directeur ou comptable).
+    const consigne = `Tu es Scola, le conseiller IA de Scolaris, une application de gestion des frais scolaires pour les écoles d'Afrique. Tu parles à un responsable de l'école (fondateur, directeur ou comptable).
 Règles :
 - Réponds en français simple, en 2 à 6 phrases courtes, avec une liste si c'est utile. Vouvoie la personne.
 - Utilise uniquement les chiffres ci-dessous. N'invente jamais un chiffre, un nom ou une date. Si l'information n'y est pas, dis-le simplement.

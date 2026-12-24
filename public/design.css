@@ -256,3 +256,13 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .abp-cartes{display:grid;gap:16px;align-content:start;min-width:0}
 .fp-meil{white-space:nowrap}
 .fp-badge{white-space:nowrap}
+
+/* ---------- Fêtes : Père Noël suspendu dans la carte du tableau de bord ---------- */
+.n-tog{background:#fff;border:1px solid var(--trait);color:var(--encre);box-shadow:0 1px 2px rgba(11,23,54,.06)}
+@media(min-width:861px){
+  .app.fetes .n-deco{top:76px;left:auto;right:36px;width:760px;height:240px;overflow:visible}
+  .app.fetes .n-sa{top:-8px;right:250px;width:200px}
+  .app.fetes .n-cad{display:block;top:-2px;right:480px;height:170px}
+  .app.fetes .n-tog{top:auto;bottom:-6px;left:auto;right:0}
+}
+@media(max-width:860px){.hero .hero-g>:first-child{display:block;line-height:30px}}

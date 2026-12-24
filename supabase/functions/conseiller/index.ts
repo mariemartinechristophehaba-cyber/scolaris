@@ -5,7 +5,8 @@ const URL_ = Deno.env.get('SUPABASE_URL')!;
 const AN = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SR = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CLE = Deno.env.get('GEMINI_API_KEY') ?? '';
-const MODELE = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash-lite';
+// Modèles essayés dans l'ordre : si Google retire un nom, le suivant prend le relais.
+const MODELES = [Deno.env.get('GEMINI_MODEL'), 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-latest'].filter(Boolean) as string[];
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -68,16 +69,25 @@ ${donnees}`;
 
     const hist = Array.isArray(b?.historique) ? b.historique.slice(-6) : [];
     const contents = [...hist.filter((m: any) => m && (m.role === 'user' || m.role === 'model')).map((m: any) => ({ role: m.role, parts: [{ text: String(m.texte ?? '').slice(0, 1500) }] })), { role: 'user', parts: [{ text: question }] }];
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODELE}:generateContent`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CLE },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: consigne }] }, contents, generationConfig: { temperature: 0.3, maxOutputTokens: 700 } }),
-    });
+    const corps = JSON.stringify({ systemInstruction: { parts: [{ text: consigne }] }, contents, generationConfig: { temperature: 0.3, maxOutputTokens: 700 } });
+    let r: Response | null = null;
+    for (const m of MODELES) {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CLE }, body: corps });
+      if (r.ok || r.status === 429) break;
+      const err = await r.text();
+      console.error(`Gemini ${m} : ${r.status} ${err.slice(0, 300)}`);
+      if (r.status === 400 && /API key|API_KEY/i.test(err)) return rep({ code: 'cle', message: "La clé Google de Scola n'est pas valide." }, 502);
+      if (r.status === 401 || r.status === 403) return rep({ code: 'cle', message: "La clé Google de Scola est refusée par Google." }, 502);
+      if (r.status !== 404) break;
+    }
+    if (!r) return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 502);
     if (r.status === 429) return rep({ code: 'limite', message: 'Le conseiller a reçu trop de questions. Réessayez dans une minute.' }, 429);
     if (!r.ok) return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 502);
     const d = await r.json();
     const texte = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? '').join('').trim();
     return rep({ reponse: texte || "Je n'ai pas de réponse à cette question." });
-  } catch {
+  } catch (e) {
+    console.error('conseiller', String(e));
     return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 500);
   }
 });

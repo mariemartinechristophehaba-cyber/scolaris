@@ -10,7 +10,7 @@ const QUESTIONS = ['Quelle classe paie le moins bien ?', 'Combien les parents me
 
 export function Conseiller() {
   const { annee } = useApp();
-  const [msgs, setMsgs] = useState<{ role: 'user' | 'model'; texte: string }[]>([]);
+  const [msgs, setMsgs] = useState<{ role: 'user' | 'model'; texte: string; eleves?: number; reste?: number }[]>([]);
   const [txt, setTxt] = useState(''); const [occ, setOcc] = useState(false); const [err, setErr] = useState('');
   const prenom = prenomUtil();
   const fin = useRef<HTMLDivElement>(null);
@@ -18,7 +18,7 @@ export function Conseiller() {
   const demander = async (question: string) => {
     const q = question.trim(); if (!q || occ) return;
     setErr(''); setTxt(''); const avant = msgs; setMsgs([...avant, { role: 'user', texte: q }]); setOcc(true);
-    try { const r: any = await conseillerApi({ annee_id: annee.id, question: q, historique: avant }); setMsgs((l) => [...l, { role: 'model', texte: r?.reponse || "Je n'ai pas de réponse à cette question." }]); }
+    try { const r: any = await conseillerApi({ annee_id: annee.id, question: q, historique: avant.map(({ role, texte }) => ({ role, texte })) }); setMsgs((l) => [...l, { role: 'model', texte: r?.reponse || "Je n'ai pas de réponse à cette question.", eleves: r?.eleves, reste: r?.reste }]); }
     catch (e: any) { const t = String(e?.message || ''); setErr(/activé|404|Erreur 5/.test(t) || !t ? "Scola arrive très bientôt : il sera activé dans les prochains jours." : t); setMsgs(avant); setTxt(q); }
     finally { setOcc(false); }
   };
@@ -33,7 +33,9 @@ export function Conseiller() {
       {(msgs.length > 0 || occ) && <div className="cs-fil" aria-live="polite">
         {msgs.map((m, i) => m.role === 'user' ? <div key={i} className="cs-moi">{m.texte}</div>
           : <div key={i} className="cs-ia"><span className="cs-av petit"><HiOutlineSparkles aria-hidden="true" /></span><div className="cs-bulle">{m.texte.split(/\n+/).map((l, j) => /^\s*[-*•]\s+/.test(l) ? <p key={j} className="cs-li">{l.replace(/^\s*[-*•]\s+/, '').replace(/\*\*/g, '')}</p> : <p key={j}>{l.replace(/\*\*/g, '')}</p>)}
-            {i === msgs.length - 1 && <div className="cs-acts"><Lien to="/relances" className="btn plein mini">Relancer les parents</Lien><Lien to="/eleves" className="btn contour mini">Voir les élèves<HiArrowRight aria-hidden="true" /></Lien></div>}</div></div>)}
+            {i === msgs.length - 1 && <div className="cs-acts">{m.eleves === 0
+              ? <Lien to="/eleves" className="btn plein mini">Ajouter des élèves<HiArrowRight aria-hidden="true" /></Lien>
+              : <>{(m.reste ?? 0) > 0 && <Lien to="/relances" className="btn plein mini">Relancer les parents</Lien>}<Lien to="/eleves" className="btn contour mini">Voir les élèves<HiArrowRight aria-hidden="true" /></Lien></>}</div>}</div></div>)}
         {occ && <div className="cs-ia"><span className="cs-av petit"><HiOutlineSparkles aria-hidden="true" /></span><div className="cs-bulle cs-attente"><i /><i /><i /><span>Scola regarde vos chiffres…</span></div></div>}
       </div>}
       {err && <div className="alerte err" role="alert">{err}</div>}

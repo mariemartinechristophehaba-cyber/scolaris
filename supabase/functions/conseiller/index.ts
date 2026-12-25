@@ -85,7 +85,7 @@ ${donnees}`;
     if (!r.ok) return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 502);
     const d = await r.json();
     const texte = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? '').join('').trim();
-    return rep({ reponse: texte || "Je n'ai pas de réponse à cette question." });
+    return rep({ reponse: texte || "Je n'ai pas de réponse à cette question.", eleves: sit.length, reste: Math.round(tot.reste) });
   } catch (e) {
     console.error('conseiller', String(e));
     return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 500);

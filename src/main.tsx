@@ -21,6 +21,7 @@ import { HiAcademicCap, HiArrowPath, HiArrowUpTray, HiBanknotes, HiBellAlert, Hi
 import { choisirPays } from './lib';
 import { prechargerTout } from './precharge';
 import { Bonnet, CarteFetes, DecoFetes, FenetreFetes, estFetes } from './noel';
+import { MessagePrive } from './merci';
 import { Formation } from './formation';
 import { Conseiller } from './conseiller';
 
@@ -110,6 +111,7 @@ function Coque({ m, annees, recharger, abo }: any) {
   // École pas encore payée : elle s'installe gratuitement (classes, élèves, frais, reprise des anciens paiements, réglages).
   // Les autres actions (nouveau paiement, relances, dépenses, notes…) ouvrent la fenêtre d'activation.
   const [activer, setActiver] = useState(false);
+  const [prive, setPrive] = useState<boolean | null>(null);
   useEffect(() => {
     if (!attente || role !== 'fondateur') return;
     const LIBRE = /^\/(eleves|inscriptions|reinscriptions|classes|frais|importation|parametres|equipe|abonnement|formation)(\/|$)/;
@@ -187,7 +189,7 @@ function Coque({ m, annees, recharger, abo }: any) {
           </header>
           <BandeauReseau />
           <div className="zone-bandeau" ref={setZB} />
-          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{accueilFetes && <CarteFetes />}{page}</main>{accueilFetes && !activer && <FenetreFetes eid={eid} ecole={etab.nom} />}{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />{activer && <FenetreActivation fermer={() => setActiver(false)} />}
+          <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{accueilFetes && <CarteFetes />}{page}</main><MessagePrive actif={role === 'fondateur' && (chemin === '/' || seg[0] === 'tableau')} auRetour={setPrive} />{accueilFetes && !activer && prive === false && <FenetreFetes eid={eid} ecole={etab.nom} />}{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />{activer && <FenetreActivation fermer={() => setActiver(false)} />}
         </div>
         <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} />
       </div>

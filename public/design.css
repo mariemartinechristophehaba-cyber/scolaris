@@ -281,3 +281,18 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 .tn-a .btn.plein{background:var(--btn);color:#fff}
 /* Académie : titres blancs sur fond bleu nuit */
 .ac-hero h1,.ac-hero h2,.ac-hero-t,.ac-hero b{color:#fff}
+
+/* Vrais logos Orange Money et MTN MoMo (icônes officielles des applications) */
+.tuile.t-app{background:#fff;border:0;padding:0;overflow:hidden}
+.tuile.t-app img{display:block;width:100%;height:100%;object-fit:cover}
+.moy-logos{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.moy-logos .tuile{width:34px;height:34px;border-radius:9px;box-shadow:0 1px 3px rgba(10,31,92,.15)}
+.moy-logos small{font-size:12.5px;color:#55638A;font-weight:500}
+.fo-pied p{margin:8px 0 0}
+.fp-inc .moy-logos{justify-content:flex-start;margin-top:14px}
+
+/* Inscription pendant le mois gratuit */
+.ric-tf.ric-gr{background:radial-gradient(90% 90% at 100% 0,#2BD98A 0,rgba(43,217,138,0) 60%),linear-gradient(165deg,#0B8F57,#05603A)}
+.ric-tf.ric-gr .h{color:#D7FFE9}
+.ric-tf.ric-gr small{color:#DDF8EA}
+.fin-tk .r em.ok{display:inline-flex;align-items:center;gap:5px;background:#E3F8EE;color:#0B7A4B}

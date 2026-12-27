@@ -196,7 +196,7 @@ export function FamillePublic({ jeton }: { jeton: string }) {
       {r.enfants.map((e: any, i: number) => <div className="enfant" key={i}><b>{e.prenom} {e.nom}</b><span>{e.classe}</span>
         <dl><dt>Frais dus</dt><dd>{gnf(e.net)}</dd><dt>Payé</dt><dd>{gnf(e.regle)}</dd><dt>Reste</dt><dd>{gnf(e.reste)}</dd>{e.echu > 0 && <><dt>En retard</dt><dd className="rouge">{gnf(e.echu)}</dd></>}</dl>
         {Number(e.declares) > 0 && <p className="fa-att">{gnf(e.declares)} envoyés, en cours de vérification par l'école</p>}
-        {e.reste > 0 && mobile && <div className="fa-pay">{r.orange_money && <button type="button" className="fa-om" onClick={() => setPay({ e, moyen: 'orange_money' })}><span className="tuile t-om">OM</span>Payer par Orange Money</button>}{r.mtn_money && <button type="button" className="fa-mtn" onClick={() => setPay({ e, moyen: 'mtn_money' })}><span className="tuile t-mtn">MoMo</span>Payer par MTN MoMo</button>}</div>}
+        {e.reste > 0 && mobile && <div className="fa-pay">{r.orange_money && <button type="button" className="fa-om" onClick={() => setPay({ e, moyen: 'orange_money' })}><span className="tuile t-logo t-app"><img src="/img/paiement/orange-money-app.png" alt="" /></span>Payer par Orange Money</button>}{r.mtn_money && <button type="button" className="fa-mtn" onClick={() => setPay({ e, moyen: 'mtn_money' })}><span className="tuile t-logo t-app"><img src="/img/paiement/mtn-momo-app.png" alt="" /></span>Payer par MTN MoMo</button>}</div>}
       </div>)}
       {!mobile && r.enfants.some((e: any) => e.reste > 0) && <p className="intro">Pour payer, rendez-vous à l'école{r.telephone_ecole ? ` ou appelez le ${r.telephone_ecole}` : ''}.</p>}
     </section>

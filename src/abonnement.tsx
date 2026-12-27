@@ -20,6 +20,8 @@ export const waUrl = (n: string, t = '') => { const x = tel(n); return `https://
 export function BandeauAbonnement({ cache, accueil }: { cache: boolean; accueil: boolean }) {
   const { abo, role } = useApp();
   if (!abo || cache) return null;
+  // Mois gratuit : aucun rappel de paiement sur le tableau de bord. Les rappels reviennent quand l'essai est terminé.
+  if (abo.situation === 'essai') return null;
   const { situation: s, jours, jours_grace: g } = abo; let t = ''; let ton = 'orange';
   if (s === 'attente') { if (abo.en_attente) t = 'Paiement en cours de vérification. Votre école sera activée dès sa validation.'; else { t = 'Installez votre école gratuitement : classes, élèves, anciens paiements. Activez-la pour encaisser.'; ton = 'bleu'; } } else if ((s === 'essai' || s === 'actif') && jours <= 7) t = `Votre ${s === 'essai' ? 'essai gratuit' : 'abonnement'} se termine ${jours === 0 ? "aujourd'hui" : jours === 1 ? 'demain' : `dans ${jours} jours`}.`;
   else if (s === 'grace') t = `Votre abonnement est terminé. Plus que ${g} jour${g > 1 ? 's' : ''} avant le passage en lecture seule.`;
@@ -55,7 +57,7 @@ export function AlerteFinAbonnement({ cache }: { cache: boolean }) {
   if (!abo || cache || vu || role !== 'fondateur' || abo.en_attente) return null;
   const s = abo.situation; const j = abo.jours; const g = abo.jours_grace;
   let palier = '';
-  if ((s === 'essai' || s === 'actif') && j >= 0 && j <= 7) palier = j === 0 ? 'j0' : j === 1 ? 'j1' : j <= 3 ? 'j3' : 'j7';
+  if (s === 'actif' && j >= 0 && j <= 7) palier = j === 0 ? 'j0' : j === 1 ? 'j1' : j <= 3 ? 'j3' : 'j7';
   else if (s === 'grace') palier = 'g' + new Date().toISOString().slice(0, 10);
   if (!palier) return null;
   const cle = `scolaris_alerte_fin_${eid}_${abo.fin}_${palier}`;
@@ -283,6 +285,7 @@ export function Abonnement() {
               <h3>Inclus dans toutes les durées</h3>
               <ul>{['Suivi des frais de chaque élève', 'Reçus et relances des parents', 'Inscriptions et réinscriptions', 'Rapports et caisse', 'Plusieurs comptes pour votre équipe', 'Toutes les fonctions de Scolaris'].map((t) => <li key={t}><PiCheckCircleFill aria-hidden="true" />{t}</li>)}</ul>
               <ul className="fp-gar"><li><PiLockKeyFill aria-hidden="true" />Paiement sécurisé, Mobile Money et carte</li><li><PiCheckCircleFill aria-hidden="true" />Activation automatique après le paiement</li><li><PiWhatsappLogoFill aria-hidden="true" />Support humain en français</li></ul>
+              <div className="moy-logos"><span className="tuile t-logo t-app"><img src="/img/paiement/orange-money-app.png" alt="Orange Money" /></span><span className="tuile t-logo t-app"><img src="/img/paiement/mtn-momo-app.png" alt="MTN MoMo" /></span><small>Orange Money, MTN MoMo ou carte bancaire</small></div>
               <div className="fp-liens"><button type="button" className="abp-lien" onClick={() => { setPer(d0); aller(3); }}>J'ai déjà payé</button>{lienHist}{abo.situation === 'attente' && <button type="button" className="abp-lien" onClick={auth.deconnexion}>Se déconnecter</button>}</div>
             </section>
             <div className="abp-cartes"><CarteSms abo={abo} pk={pk} acheter={() => { setPer('sms'); if (pk.lien) payer('sms'); else aller(2); }} /><CarteIA /></div>
@@ -317,7 +320,7 @@ export function Abonnement() {
           </section>
           {F && F.etat === 'eligible' && <div className="fo-offre">Offre de lancement : -{F.remise} % la 1re année, plus que {nb(F.restantes)} place{F.restantes > 1 ? 's' : ''}.<button type="button" onClick={() => { setPer('an'); if (abo.lien_an) payer('an'); else aller(2); }}>Profiter de l'offre</button></div>}
           <ul className="fo-gar"><li>Paiement sécurisé, Mobile Money et carte</li><li>Sans engagement, arrêtez quand vous voulez</li><li>Support humain en français</li><li>Les données de votre école restent à vous</li></ul>
-          <p className="fo-pied">Paiement par mobile money ou carte. Activation automatique après le paiement.</p>
+          <div className="fo-pied"><div className="moy-logos"><span className="tuile t-logo t-app"><img src="/img/paiement/orange-money-app.png" alt="Orange Money" /></span><span className="tuile t-logo t-app"><img src="/img/paiement/mtn-momo-app.png" alt="MTN MoMo" /></span><small>Orange Money, MTN MoMo ou carte bancaire</small></div><p>Activation automatique après le paiement.</p></div>
           <button type="button" className="abp-lien" onClick={() => { setPer(d0); aller(3); }}>J'ai déjà payé</button>
         </>}
         <div className="fo-suite">

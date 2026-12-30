@@ -1,3 +1,6 @@
+// Déjà connecté à Scolaris : on ouvre directement l'application.
+// Retour de connexion Google ou lien « mot de passe oublié » : on passe la main à l'application.
+try{if(/access_token=|error_description=|type=recovery/.test(location.hash)){location.replace('/connexion'+location.hash);}else if(localStorage.getItem('scolaris_session')){location.replace('/tableau');}}catch(e){}
 try{var _p=(new URLSearchParams(location.search).get('p')||'').toUpperCase();if(/^SC[A-Z0-9]{5}$/.test(_p))localStorage.setItem('scolaris_parrain',_p)}catch(e){}
 try{var _s=(new URLSearchParams(location.search).get('src')||'').toLowerCase();if(/^(affiche|tiktok|facebook|whatsapp|youtube|instagram)$/.test(_s)&&!localStorage.getItem('scolaris_src'))localStorage.setItem('scolaris_src',_s)}catch(e){}
 
@@ -76,7 +79,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')fermer();});
 // Garde le site et l'application sur le téléphone (utilisable sans réseau).
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('/sw.js').catch(function(){});}
 // Visite comptée par réseau (une par appareil et par jour), comme dans l'application.
-try{(function(){var s=localStorage.getItem('scolaris_src');if(!s)return;var j=new Date().toISOString().slice(0,10);if(localStorage.getItem('scolaris_vu')===j)return;localStorage.setItem('scolaris_vu',j);
+try{(function(){var s=localStorage.getItem('scolaris_src');if(!s){var r=document.referrer&&document.referrer.indexOf(location.host)<0?document.referrer:'';var q=new URLSearchParams(location.search);s=q.get('fbclid')?'facebook':(/tiktok/.test(r)?'tiktok':/facebook|fb\./.test(r)?'facebook':/youtube|youtu\.be/.test(r)?'youtube':/whatsapp|wa\.me/.test(r)?'whatsapp':/google/.test(r)?'google':r?'autre':'direct');try{localStorage.setItem('scolaris_src',s)}catch(e){}}var j=new Date().toISOString().slice(0,10);if(localStorage.getItem('scolaris_vu')===j)return;localStorage.setItem('scolaris_vu',j);
 var K2='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhlem50cHZ2c3VrZGxlaHBicXpzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1NTc3OTgsImV4cCI6MjEwOTEzMzc5OH0.aAeqyLr8PY2MlGIP09cLSvJSive3YSTTkFW4zuh0Zk4';fetch('https://hezntpvvsukdlehpbqzs.supabase.co/rest/v1/rpc/noter_arrivee',{method:'POST',keepalive:true,headers:{'apikey':K2,'Authorization':'Bearer '+K2,'Content-Type':'application/json'},body:JSON.stringify({p_source:s})}).catch(function(){})})()}catch(e){}
 
 // Avis des écoles : seulement ceux validés par Scolaris et autorisés par l'école.

@@ -1,0 +1,24 @@
+# Scolaris Afrique
+
+> Scolaris Afrique (scolarisafrique.com) est une application guinéenne de gestion scolaire pour les écoles privées, créée à N'Zérékoré (Guinée) par Serge Christophe Haba. Elle fonctionne sur téléphone et ordinateur, dans le navigateur, en français et en francs guinéens.
+
+Scolaris Afrique n'a aucun lien avec d'autres logiciels portant le nom « Scolaris » dans d'autres pays.
+
+## Ce que fait l'application
+- Frais de scolarité par classe, tranches et dates limites
+- Paiements en espèces, Orange Money ou MTN, avec reçu envoyé au parent sur WhatsApp
+- Liste des élèves à jour, en retard ou sans paiement, et relances des parents
+- Dépenses, caisse, rapports PDF et Excel
+- Notes mensuelles, bulletins, satisfecits et attestations
+- Cartes scolaires avec QR code, photos d'identité
+- Fiches du personnel, organigramme, bulletins de paie
+- Rôles séparés : fondateur, directeur, comptable, caissier, secrétaire, enseignant
+- Scola : un conseiller IA qui répond aux questions du directeur avec les chiffres de son école
+
+## Liens
+- Site : https://scolarisafrique.com/
+- Inscription d'une école : https://scolarisafrique.com/inscription
+- WhatsApp : +224 629 96 16 04
+- TikTok : https://www.tiktok.com/@scolaris03
+- Facebook : https://www.facebook.com/share/1HYtrYHyoJ/
+- YouTube : https://www.youtube.com/@sergechristophe-ur3

@@ -1,8 +1,8 @@
 // Scolaris hors connexion : l'application (pages, styles, polices, images) est gardée sur le téléphone.
 // Réseau d'abord (toujours la dernière version), copie du téléphone si le réseau ne répond pas.
 // Les données de l'école ne passent pas ici : l'application les garde elle-même (voir api.ts).
-const CACHE = 'scolaris-app-v2';
-const BASE = ['/', '/app.js', '/app.css', '/design.css', '/manifest.json', '/img/icone.png', '/fonts/inter-400.woff', '/fonts/inter-500.woff', '/fonts/inter-600.woff', '/fonts/inter-700.woff', '/fonts/poppins-600.woff2', '/fonts/poppins-700.woff2', '/fonts/poppins-800.woff2',
+const CACHE = 'scolaris-app-v4';
+const BASE = ['/app.html', '/', '/app.js', '/app.css', '/design.css', '/manifest.json', '/img/icone.png', '/fonts/inter-400.woff', '/fonts/inter-500.woff', '/fonts/inter-600.woff', '/fonts/inter-700.woff', '/fonts/poppins-600.woff2', '/fonts/poppins-700.woff2', '/fonts/poppins-800.woff2',
   '/bienvenue/', '/bienvenue/page.js', '/bienvenue/demo.jpg', '/bienvenue/icone.png', '/bienvenue/serge.jpg', '/bienvenue/whatsapp.png', '/bienvenue/tiktok.png', '/bienvenue/youtube.png', '/bienvenue/facebook.png', '/bienvenue/inter-400.woff', '/bienvenue/inter-500.woff', '/bienvenue/inter-600.woff', '/bienvenue/poppins-600.woff2', '/bienvenue/poppins-700.woff2', '/bienvenue/poppins-800.woff2'];
 
 self.addEventListener('install', (e) => {
@@ -20,7 +20,8 @@ self.addEventListener('fetch', (e) => {
   const r = e.request; const u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin || u.pathname === '/sw.js' || /\.mp4$/.test(u.pathname)) return;
   const page = r.mode === 'navigate';
-  const cle = page ? (u.pathname.startsWith('/bienvenue') ? '/bienvenue/' : '/') : u.pathname;
+  // Pages : le site de présentation (/ et /bienvenue/) et l'application (app.html) sont gardés séparément.
+  const cle = page ? (u.pathname === '/' || u.pathname.startsWith('/bienvenue') ? '/' : '/app.html') : u.pathname;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try {
@@ -29,7 +30,7 @@ self.addEventListener('fetch', (e) => {
       if (rep.ok) c.put(cle, rep.clone());
       return rep;
     } catch {
-      const garde = (await c.match(cle)) || (page ? (await c.match('/')) || (await c.match('/bienvenue/')) : null);
+      const garde = (await c.match(cle)) || (page ? (await c.match('/app.html')) || (await c.match('/')) : null);
       if (garde) return garde;
       if (page) return new Response(HORS, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       return fetch(r);

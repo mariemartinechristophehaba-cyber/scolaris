@@ -10,9 +10,12 @@ import { prenomUtil } from './espaces';
 // de l'école de l'utilisateur et interroge Google Gemini. Aucune autre école n'est jamais envoyée.
 const QUESTIONS = ['Fais le bilan de mon école', 'Comment encaisser plus l’an prochain ?', 'Qui dois-je relancer cette semaine ?', 'Quelle classe paie le moins bien ?'];
 
+// Les boutons d'action ne s'affichent que pour une question sur l'école, pas pour une question générale.
+const SUJET_ECOLE = /él[eè]ve|paie|paye|retard|relanc|frais|école|ecole|classe|encaiss|parent|bilan|impay|tranche|inscri|scolarit|argent|dépense|depense/i;
+
 export function Conseiller() {
   const { annee } = useApp();
-  const [msgs, setMsgs] = useState<{ role: 'user' | 'model'; texte: string; eleves?: number; reste?: number }[]>([]);
+  const [msgs, setMsgs] = useState<{ role: 'user' | 'model'; texte: string; eleves?: number; reste?: number; q?: string }[]>([]);
   const [txt, setTxt] = useState(''); const [occ, setOcc] = useState(false); const [err, setErr] = useState('');
   const prenom = prenomUtil();
   const fin = useRef<HTMLDivElement>(null);
@@ -22,7 +25,7 @@ export function Conseiller() {
   const demander = async (question: string) => {
     const q = question.trim(); if (!q || occ) return;
     setErr(''); setTxt(''); const avant = msgs; setMsgs([...avant, { role: 'user', texte: q }]); setOcc(true);
-    try { const r: any = await conseillerApi({ annee_id: annee.id, question: q, historique: avant.map(({ role, texte }) => ({ role, texte })) }); setMsgs((l) => [...l, { role: 'model', texte: r?.reponse || "Je n'ai pas de réponse à cette question.", eleves: r?.eleves, reste: r?.reste }]); }
+    try { const r: any = await conseillerApi({ annee_id: annee.id, question: q, historique: avant.map(({ role, texte }) => ({ role, texte })) }); setMsgs((l) => [...l, { role: 'model', texte: r?.reponse || "Je n'ai pas de réponse à cette question.", eleves: r?.eleves, reste: r?.reste, q }]); }
     catch (e: any) { const t = String(e?.message || ''); setErr(/activé|404/.test(t) ? "Scola arrive très bientôt : il sera activé dans les prochains jours." : !t || /Erreur 5/.test(t) ? "Scola n'a pas pu répondre. Réessayez dans un instant." : t); setMsgs(avant); setTxt(q); }
     finally { setOcc(false); }
   };
@@ -38,7 +41,7 @@ export function Conseiller() {
       {(msgs.length > 0 || occ) && <div className="cs-fil" aria-live="polite">
         {msgs.map((m, i) => m.role === 'user' ? <div key={i} className="cs-moi">{m.texte}</div>
           : <div key={i} className="cs-ia"><span className="cs-av petit"><HiOutlineSparkles aria-hidden="true" /></span><div className="cs-bulle">{m.texte.split(/\n+/).map((l, j) => /^\s*[-*•]\s+/.test(l) ? <p key={j} className="cs-li">{l.replace(/^\s*[-*•]\s+/, '').replace(/\*\*/g, '')}</p> : <p key={j}>{l.replace(/\*\*/g, '')}</p>)}
-            {i === msgs.length - 1 && <div className="cs-acts">{m.eleves === 0
+            {i === msgs.length - 1 && SUJET_ECOLE.test(m.q || '') && <div className="cs-acts">{m.eleves === 0
               ? <Lien to="/eleves" className="btn plein mini">Ajouter des élèves<HiArrowRight aria-hidden="true" /></Lien>
               : <>{(m.reste ?? 0) > 0 && <Lien to="/relances" className="btn plein mini">Relancer les parents</Lien>}<Lien to="/eleves" className="btn contour mini">Voir les élèves<HiArrowRight aria-hidden="true" /></Lien></>}</div>}</div></div>)}
         {occ && <div className="cs-ia"><span className="cs-av petit"><HiOutlineSparkles aria-hidden="true" /></span><div className="cs-bulle cs-attente"><i /><i /><i /><span>Scola regarde vos chiffres…</span></div></div>}
@@ -51,7 +54,7 @@ export function Conseiller() {
           <input value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={1500} placeholder="Écrivez à Scola…" aria-label="Votre question" enterKeyHint="send" />
           <button type="submit" disabled={occ || !txt.trim()} aria-label="Envoyer"><HiPaperAirplane aria-hidden="true" /></button>
         </form>
-        <p className="cs-note"><HiOutlineShieldCheck aria-hidden="true" />Scola ne voit que les données de votre école. Vérifiez les chiffres importants.</p>
+        <p className="cs-note"><HiOutlineShieldCheck aria-hidden="true" />Scola ne voit que votre école. Vérifiez les chiffres importants.</p>
       </div>
     </div>
   </>;

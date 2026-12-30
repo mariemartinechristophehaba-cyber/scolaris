@@ -207,7 +207,7 @@ function Coque({ m, annees, recharger, abo }: any) {
   const accueilFetes = estFetes() && (chemin === '/' || seg[0] === 'tableau');
   return (
     <Ctx.Provider value={ctx}>
-      <div className={`app${supportFlottant ? ' avec-support' : ''}${chemin.startsWith('/abonnement') || (seg[0] === 'parametres' && seg[1]) ? ' plein' : ''}${chemin === '/' || seg[0] === 'tableau' ? ' ondule' : ''}${accueilFetes ? ' fetes' : ''}`}>
+      <div className={`app${supportFlottant ? ' avec-support' : ''}${chemin.startsWith('/abonnement') || (seg[0] === 'parametres' && seg[1]) ? ' plein' : ''}${chemin === '/' || seg[0] === 'tableau' ? ' ondule' : ''}${accueilFetes ? ' fetes' : ''}${chemin === '/conseiller' ? ' r-scola' : ''}`}>
         {ouvert && <div className="voile" onClick={() => setO(false)} />}
         <aside className={ouvert ? 'menu ouvert' : 'menu'}>
           <Lien to="/tableau" className="marque"><Bonnet /><img src="/img/icone.png" alt="" /><Mot taille={26} /></Lien>

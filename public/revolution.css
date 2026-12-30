@@ -144,3 +144,22 @@
   .cs{padding-bottom:118px}
   .cs-bas{position:fixed;left:0;right:0;bottom:calc(82px + env(safe-area-inset-bottom));padding:12px 14px 8px}
 }
+
+/* ---------- Accueil téléphone : plus propre ---------- */
+@media(max-width:860px){
+  /* La salutation ne passe plus sous le choix de l'année. */
+  .hero .hero-g>:first-child{display:block!important;width:calc(100vw - 182px);max-width:none;font-size:16px!important;line-height:1.3;min-height:30px;padding-top:4px}
+  /* Décor des fêtes : on garde le bonnet, on retire les grands dessins qui chargent l'écran. */
+  .n-deco,.n-tog{display:none!important}
+  .app.fetes .haut{padding-top:0!important}
+}
+.hero-bienv{margin:10px 0 4px;color:#D6E1FF;font-size:15px;line-height:1.45;max-width:420px}
+
+/* ---------- Page Scola sur téléphone : de l'air entre la zone d'écriture et la barre du bas ---------- */
+@media(max-width:860px){
+  .app.r-scola .barre-bas .fab{width:46px;height:46px;margin-top:-2px;border-width:0;box-shadow:none;font-size:22px}
+  .cs-bas{bottom:calc(94px + env(safe-area-inset-bottom));padding:10px 14px 4px}
+  .cs-bas .cs-note{font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;justify-content:center}
+  .cs-bas .cs-note svg{font-size:13px}
+  .cs{padding-bottom:128px}
+}

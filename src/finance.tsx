@@ -89,16 +89,17 @@ function TableauFinance() {
           <div className="hero-g">
             {fin && <Bonjour />}
             <div className="hero-titre"><h1>Tableau de bord</h1><SelAnnee className="tel" /></div>
+            {tot === 0 && encaisse === 0 ? <p className="hero-bienv">Bienvenue sur Scolaris. Votre école est prête en 3 étapes, juste en dessous.</p> : <>
             <span className="hero-lab">{titreLab}</span>
-            <div className="hero-val"><b>{nb(vueJour ? jour : encaisse)}</b><small>{dv()}</small></div>
+            <div className="hero-val"><b>{nb(vueJour ? jour : encaisse)}</b><small>{dv()}</small></div></>}
             {vueJour ? <span className="hero-sur">{nb(duJour.length)} paiement{duJour.length > 1 ? 's' : ''} reçu{duJour.length > 1 ? 's' : ''} aujourd'hui</span> : objectif > 0 ? <span className="hero-sur">sur {gnf(objectif)}</span> : fin && frais > 0 && !per && <span className="hero-sur">sur {gnf(frais)} attendus</span>}
             {pct !== null && objectif > 0 && !vueJour && tot > 0 && <div className="hero-etat"><span className={bonne ? 'chip-v' : 'chip-a'}>{bonne ? <PiTrendUpBold aria-hidden="true" /> : <PiWarningCircleFill aria-hidden="true" />}{bonne ? 'Objectif en bonne voie' : 'Objectif à surveiller'}</span><span className="hero-note">{bonne ? 'En avance' : 'En retard'} de {gnf(Math.abs(ecart))} sur le rythme prévu</span></div>}
-            {!objectif && can('directeur') && <Lien to="/parametres" className="chip-l"><PiCalendarDotsFill aria-hidden="true" />Définir l'objectif annuel</Lien>}
+            {!objectif && tot > 0 && can('directeur') && <Lien to="/parametres" className="chip-l"><PiCalendarDotsFill aria-hidden="true" />Définir l'objectif annuel</Lien>}
           </div>
           {pct !== null && <Jauge p={pct}><b>{pct === 0 && encaisse > 0 ? '< 1' : pct} %</b><small>{objectif ? "de l'objectif" : 'des frais'}</small></Jauge>}
         </div>
         <Vague />
-        {fin && <div className="hero-bas">
+        {fin && tot > 0 && <div className="hero-bas">
           {objectif > 0 && <div><span>Objectif annuel</span><Gnf n={objectif} /></div>}
           <div><span>Total des frais</span><Gnf n={frais} /></div>
           <div><span>Reste à encaisser</span><Gnf n={reste} /></div>
@@ -111,7 +112,7 @@ function TableauFinance() {
         {(tot === 0 || frais === 0) && can('directeur', 'secretaire', 'comptable') && <Demarrage eleves={tot} classes={d.cls.length} frais={frais} />}
         {!fond && <BlocCompta />}
         {tot > 0 && <AFaire fond={fond} retard={retard} echu={echu} sit={d.sit} pay={d.pay} resp={d.resp} nais={d.nais} cls={d.cls} encaisse={encaisse} frais={frais} conseils={can('directeur', 'comptable') && !classe && !per} />}
-        <div className="kpis">
+        {tot > 0 && <div className="kpis">
           <div className="kpi"><div><Tuile i={PiStudentDuotone} ton="bleu" t={34} /><span>Élèves inscrits</span></div><span className="gnf"><b>{nb(tot)}</b></span></div>
           {fond ? <div className="kpi"><div><Tuile i={PiHourglassMediumDuotone} ton="rouge" t={34} /><span>Reste à encaisser</span></div><span className="rg"><Gnf n={reste} /></span></div>
             : <div className="kpi"><div><Tuile i={PiCoinsDuotone} ton="vert" t={34} /><span>{vueJour ? 'Encaissé cette année' : 'Total des frais'}</span></div><Gnf n={vueJour ? encaisse : frais} /></div>}
@@ -119,28 +120,29 @@ function TableauFinance() {
             : <div className="kpi"><div><Tuile i={PiHourglassMediumDuotone} ton="rouge" t={34} /><span>Reste à encaisser</span></div><span className="rg"><Gnf n={reste} /></span></div>}
           {fond ? <div className="kpi"><div><Tuile i={PiShoppingCartDuotone} ton="orange" t={34} /><span>Dépenses du mois</span></div><Gnf n={depMois} /></div>
             : <div className="kpi"><div><Tuile i={PiWalletDuotone} ton="violet" t={34} /><span>Argent en caisse</span></div><Gnf n={d.t.tresorerie} /></div>}
-        </div>
-        <div className="rang">
-          <section className="carte c-large"><div className="tete-carte"><h2>Encaissements cumulés</h2>{objectif > 0 && <div className="legende"><span><i className="trait" />Encaissé</span><span><i className="pts" />Rythme prévu</span></div>}</div>
-            {reel.length ? <Cumul labels={mois.map((m) => m.label)} reel={reel} objectif={objectif} /> : <Vide t="L'année scolaire n'a pas encore commencé." />}</section>
-          <section className="carte c-etat"><h2><PiChartBarFill aria-hidden="true" />État des paiements</h2>
+        </div>}
+        {/* Les blocs sans chiffres restent cachés : une école qui démarre ne voit que l'essentiel. */}
+        {(encaisse > 0 || frais > 0) && <div className="rang">
+          {encaisse > 0 && <section className="carte c-large"><div className="tete-carte"><h2>Encaissements cumulés</h2>{objectif > 0 && <div className="legende"><span><i className="trait" />Encaissé</span><span><i className="pts" />Rythme prévu</span></div>}</div>
+            {reel.length ? <Cumul labels={mois.map((m) => m.label)} reel={reel} objectif={objectif} /> : <Vide t="L'année scolaire n'a pas encore commencé." />}</section>}
+          {frais > 0 && <section className="carte c-etat"><h2><PiChartBarFill aria-hidden="true" />État des paiements</h2>
             <Segments parts={[[aJour, '#0FA968'], [partiels, '#F79009'], [rien, '#E5484D']]} />
             <ul className="etats">
               <li><PiCheckCircleFill className="c-vert" aria-hidden="true" />Entièrement payé<b className="vert">{nb(aJour)}</b><small>{pc(aJour)} %</small></li>
               <li><PiCircleHalfFill className="c-orange" aria-hidden="true" />Paiement partiel<b className="orange">{nb(partiels)}</b><small>{pc(partiels)} %</small></li>
               <li><PiXCircleFill className="c-rouge" aria-hidden="true" />Sans paiement<b className="rouge">{nb(rien)}</b><small>{pc(rien)} %</small></li>
             </ul>
-          </section>
-        </div>
-        <div className="rang">
-          <section className="carte c-large"><div className="tete-carte"><h2>Activités récentes</h2><Lien to="/paiements" className="voir">Voir tout</Lien></div>
-            {fil.length === 0 ? <p className="note">Aucune activité pour le moment.</p> : <ul className="activites">{fil.map((a) => <li key={a.cle}><Tuile i={a.I} ton={a.ton} t={40} /><div><b>{a.t}</b><small>{a.s}</small></div><time>{quand(a.date)}</time></li>)}</ul>}</section>
-          <section className="carte c-etat"><h2>Classes les plus à jour</h2>
+          </section>}
+        </div>}
+        {(fil.length > 0 || d.st.length > 0) && <div className="rang">
+          {fil.length > 0 && <section className="carte c-large"><div className="tete-carte"><h2>Activités récentes</h2><Lien to="/paiements" className="voir">Voir tout</Lien></div>
+            {fil.length === 0 ? <p className="note">Aucune activité pour le moment.</p> : <ul className="activites">{fil.map((a) => <li key={a.cle}><Tuile i={a.I} ton={a.ton} t={40} /><div><b>{a.t}</b><small>{a.s}</small></div><time>{quand(a.date)}</time></li>)}</ul>}</section>}
+          {d.st.length > 0 && <section className="carte c-etat"><h2>Classes les plus à jour</h2>
             {d.st.length === 0 ? <p className="note">Définissez les frais de vos classes pour voir ce classement.</p> : <ul className="rangs">{d.st.map((c: any) => { const t = Math.round(c.taux_recouvrement); return <li key={c.classe_id}><b>{c.nom}</b><div className="barre-p"><i style={{ width: `${t}%` }} /></div><span>{t} %</span></li>; })}</ul>}
-          </section>
-        </div>
-        <DemandeAvis />
-        <CarteParrainage />
+          </section>}
+        </div>}
+        {tot > 0 && <DemandeAvis />}
+        {tot > 0 && <CarteParrainage />}
       </>}
     </>;
   }}</Etat></>;

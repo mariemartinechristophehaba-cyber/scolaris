@@ -140,7 +140,8 @@ ${donnees}`;
     for (const m of MODELES) {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CLE }, body: corps });
       if (r.ok) break;
-      if (r.status === 429) continue; // limite gratuite de ce modèle atteinte : on essaie le suivant
+      // Limite gratuite atteinte ou modèle surchargé chez Google : on essaie le modèle suivant.
+      if (r.status === 429 || r.status >= 500) { console.error(`Gemini ${m} : ${r.status}`); continue; }
       const err = await r.text();
       console.error(`Gemini ${m} : ${r.status} ${err.slice(0, 300)}`);
       if (r.status === 400 && /API key|API_KEY/i.test(err)) return rep({ code: 'cle', message: "La clé Google de Scola n'est pas valide." }, 502);
@@ -148,7 +149,7 @@ ${donnees}`;
       if (r.status !== 404) break;
     }
     if (!r) return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 502);
-    if (r.status === 429) return rep({ code: 'limite', message: 'Le conseiller a reçu trop de questions. Réessayez dans une minute.' }, 429);
+    if (r.status === 429 || r.status >= 500) return rep({ code: 'limite', message: 'Scola est très demandé en ce moment. Réessayez dans une minute.' }, 429);
     if (!r.ok) return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 502);
     const d = await r.json();
     const texte = (d?.candidates?.[0]?.content?.parts ?? []).map((p: any) => p.text ?? '').join('').trim();

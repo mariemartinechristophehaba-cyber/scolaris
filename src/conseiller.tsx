@@ -23,18 +23,18 @@ export function Conseiller() {
     const q = question.trim(); if (!q || occ) return;
     setErr(''); setTxt(''); const avant = msgs; setMsgs([...avant, { role: 'user', texte: q }]); setOcc(true);
     try { const r: any = await conseillerApi({ annee_id: annee.id, question: q, historique: avant.map(({ role, texte }) => ({ role, texte })) }); setMsgs((l) => [...l, { role: 'model', texte: r?.reponse || "Je n'ai pas de réponse à cette question.", eleves: r?.eleves, reste: r?.reste }]); }
-    catch (e: any) { const t = String(e?.message || ''); setErr(/activé|404|Erreur 5/.test(t) || !t ? "Scola arrive très bientôt : il sera activé dans les prochains jours." : t); setMsgs(avant); setTxt(q); }
+    catch (e: any) { const t = String(e?.message || ''); setErr(/activé|404/.test(t) ? "Scola arrive très bientôt : il sera activé dans les prochains jours." : !t || /Erreur 5/.test(t) ? "Scola n'a pas pu répondre. Réessayez dans un instant." : t); setMsgs(avant); setTxt(q); }
     finally { setOcc(false); }
   };
   return <>
     <Titre t="Scola" />
     <div className="cs">
-      <section className="cs-tete">
+      {!msgs.length && !occ && <section className="cs-tete">
         <span className="cs-av"><HiSparkles aria-hidden="true" /></span>
         <div><h2>Bonjour{prenom ? ` ${prenom}` : ''}, je suis Scola</h2><p>Votre conseiller IA. Posez-moi une question, je réponds avec les chiffres de votre école.</p></div>
-      </section>
-      {!msgs.length && <Bilan demander={demander} />}
-      {!msgs.length && <div className="cs-sugg">{QUESTIONS.map((x) => <button key={x} type="button" disabled={occ} onClick={() => demander(x)}><HiOutlineChatBubbleLeftRight aria-hidden="true" />{x}</button>)}</div>}
+      </section>}
+      {!msgs.length && !occ && <Bilan demander={demander} />}
+      {!msgs.length && !occ && <div className="cs-sugg">{QUESTIONS.map((x) => <button key={x} type="button" disabled={occ} onClick={() => demander(x)}><HiOutlineChatBubbleLeftRight aria-hidden="true" />{x}</button>)}</div>}
       {(msgs.length > 0 || occ) && <div className="cs-fil" aria-live="polite">
         {msgs.map((m, i) => m.role === 'user' ? <div key={i} className="cs-moi">{m.texte}</div>
           : <div key={i} className="cs-ia"><span className="cs-av petit"><HiOutlineSparkles aria-hidden="true" /></span><div className="cs-bulle">{m.texte.split(/\n+/).map((l, j) => /^\s*[-*•]\s+/.test(l) ? <p key={j} className="cs-li">{l.replace(/^\s*[-*•]\s+/, '').replace(/\*\*/g, '')}</p> : <p key={j}>{l.replace(/\*\*/g, '')}</p>)}
@@ -45,11 +45,14 @@ export function Conseiller() {
       </div>}
       {err && <div className="alerte err" role="alert">{err}</div>}
       <div ref={fin} />
-      <form className="cs-saisie" onSubmit={(e) => { e.preventDefault(); demander(txt); }}>
-        <input value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={500} placeholder="Écrivez votre question…" aria-label="Votre question" />
-        <button type="submit" disabled={occ || !txt.trim()} aria-label="Envoyer"><HiPaperAirplane aria-hidden="true" /></button>
-      </form>
-      <p className="cs-note"><HiOutlineShieldCheck aria-hidden="true" />Scola ne voit que les données de votre école. Vérifiez les chiffres importants.</p>
+      {/* Zone d'écriture collée en bas de l'écran, comme une messagerie. */}
+      <div className="cs-bas">
+        <form className="cs-saisie" onSubmit={(e) => { e.preventDefault(); demander(txt); }}>
+          <input value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={1500} placeholder="Écrivez à Scola…" aria-label="Votre question" enterKeyHint="send" />
+          <button type="submit" disabled={occ || !txt.trim()} aria-label="Envoyer"><HiPaperAirplane aria-hidden="true" /></button>
+        </form>
+        <p className="cs-note"><HiOutlineShieldCheck aria-hidden="true" />Scola ne voit que les données de votre école. Vérifiez les chiffres importants.</p>
+      </div>
     </div>
   </>;
 }

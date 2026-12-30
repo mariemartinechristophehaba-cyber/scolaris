@@ -7,6 +7,7 @@ select jsonb_build_object(
 'total_comptes',(select count(*) from users where role<>'admin'),
 'villes',(select coalesce(jsonb_agg(jsonb_build_object('v',v,'n',n)),'[]') from (select split_part(coalesce(nullif(quartier,''),city),',',1) v,count(*) n from users where role<>'admin' and coalesce(nullif(quartier,''),city,'')<>'' group by 1 order by 2 desc limit 6) c),
 'visites_jour',(select coalesce(jsonb_agg(jsonb_build_object('jour',j,'n',n) order by j),'[]') from (select jour::date j,count(distinct visiteur) n from visites where jour::date>current_date-90 group by 1) c),
+'sources_jour',(select coalesce(jsonb_agg(jsonb_build_object('jour',j,'source',s,'n',n) order by j),'[]') from (select jour::date j,coalesce(source,'direct') s,count(distinct visiteur) n from visites where jour::date>current_date-30 group by 1,2) c),
 'profils_30j',(select coalesce(jsonb_object_agg(profil,n),'{}') from (select profil,count(distinct visiteur) n from visites where jour::date>current_date-30 group by 1) c),
 'visiteurs_30j',(select count(distinct visiteur) from visites where jour::date>current_date-30),
 'pages_30j',(select coalesce(sum(pages),0) from visites where jour::date>current_date-30),

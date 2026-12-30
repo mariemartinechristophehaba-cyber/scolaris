@@ -76,6 +76,7 @@ function B(k, z) {
     case 'linkedin': return txt('#0A66C2', 'in');
     case 'twitter': return txt('#000', 'X');
     case 'especes': return box('#ECFDF3', `<svg viewBox="0 0 24 24" width="${ic}" height="${ic}" fill="none" stroke="#067647" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>`);
+    case 'autre': return txt('#667085', '?');
     case 'affiche': return txt('#F59E0B', 'QR');
     default: return box('#F2F4F7', `<svg viewBox="0 0 24 24" width="${ic}" height="${ic}" fill="none" stroke="#667085" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>`);
   }
@@ -264,6 +265,44 @@ function blocVisiteurs(X, h) {
   <div style="display:flex;gap:18px;flex-wrap:wrap;margin:-2px 0 10px;font-size:12.5px;color:var(--m)"><span>30 derniers jours : <b style="color:var(--t,inherit)">${F(X.visit30)}</b> visiteurs</span>${S.quoi !== 'scolaris' && X.fx.pages_30j ? `<span><b style="color:var(--t,inherit)">${F(X.fx.pages_30j)}</b> pages vues</span>` : ''}</div>
   ${courbe(vals, lab, LARG(420), h, '#2F5BF5')}
   ${S.quoi !== 'scolaris' ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;border-top:1px solid var(--l2);padding-top:12px">${[['Simples visiteurs', pr.visiteur || 0], ['Techniciens', pr.technicien || 0], ['Clients', pr.client || 0]].map(([a, b]) => `<div><div style="font-size:11.5px;color:var(--m)">${a} · 30 j</div><div class="num" style="font-size:17px;font-weight:700;margin-top:2px">${F(b)}</div></div>`).join('')}</div>` : ''}</div>`;
+}
+/* ---------- d'où viennent les gens, jour par jour ---------- */
+function parJour(X) {
+  const j = {};
+  const add = (jour, src, n) => { const k = SOURCES[src] ? src : 'autre'; (j[jour] = j[jour] || {})[k] = (j[jour][k] || 0) + n; };
+  if (S.quoi !== 'fixpro') (X.sc.arrivees || []).forEach(a => add(a.jour, a.source, a.n));
+  if (S.quoi !== 'scolaris') (X.fx.sources_jour || []).forEach(a => add(a.jour, a.source, a.n));
+  return j;
+}
+const somme = o => Object.values(o).reduce((a, b) => a + b, 0);
+const nomSource = k => k === 'direct' ? 'Direct ou lien sans marque' : SOURCES[k][0];
+function blocJour(X) {
+  const J = parJour(X), c = k => cleJour(new Date(X.now - k * 864e5));
+  const choix = S.jour || 'auj';
+  const g = {};
+  (choix === 'auj' ? [0] : choix === 'hier' ? [1] : [0, 1, 2, 3, 4, 5, 6]).forEach(k => Object.entries(J[c(k)] || {}).forEach(([s, n]) => { g[s] = (g[s] || 0) + n; }));
+  const tot = somme(g);
+  const cles = ['tiktok', 'facebook', 'whatsapp'];
+  Object.keys(g).forEach(k => { if (!cles.includes(k)) cles.push(k); });
+  cles.sort((a, b) => (g[b] || 0) - (g[a] || 0));
+  const mx = Math.max(1, ...Object.values(g));
+  return `<div class="card"><div class="ct"><div><h3>D'où viennent les gens</h3><div class="sous">${choix === 'auj' ? "Aujourd'hui" : choix === 'hier' ? 'Hier' : '7 derniers jours'} · ${pl(tot, 'visite')}</div></div>
+  <div class="seg">${[['auj', "Auj."], ['hier', 'Hier'], ['7j', '7 j']].map(([v, l]) => `<button data-jour="${v}" class="${choix === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+  ${cles.map(k => { const n = g[k] || 0; return `<div style="display:flex;align-items:center;gap:11px;padding:7px 0">${B(k, 30)}<div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font-size:13.5px;font-weight:600"><span>${nomSource(k)}</span><span class="num" style="${n ? '' : 'color:var(--m2)'}">${F(n)}</span></div><div style="height:6px;border-radius:6px;background:var(--l2);margin-top:5px"><div style="height:6px;border-radius:6px;width:${n / mx * 100}%;background:${SOURCES[k][1]}"></div></div></div></div>`; }).join('')}</div>`;
+}
+function blocHisto(X) {
+  const J = parJour(X); const lignes = [];
+  for (let k = 0; k < 14; k++) {
+    const d = new Date(X.now - k * 864e5), g = J[cleJour(d)] || {}, tot = somme(g);
+    lignes.push(`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--l2)"><b style="width:70px;font-size:12.5px;font-weight:600">${k === 0 ? "Aujourd'hui" : k === 1 ? 'Hier' : jourCourt(d)}</b><div style="flex:1;display:flex;flex-wrap:wrap;gap:6px 12px">${tot ? Object.entries(g).sort((a, b) => b[1] - a[1]).map(([s, n]) => `<span title="${nomSource(s)}" style="display:inline-flex;align-items:center;gap:5px;font-size:13px">${B(s, 20)}<b class="num">${F(n)}</b></span>`).join('') : '<span style="font-size:12.5px;color:var(--m2)">aucune visite</span>'}</div><b class="num" style="font-size:14px">${F(tot)}</b></div>`);
+  }
+  return `<div class="card"><div class="ct"><h3>Jour par jour</h3><span class="s">14 jours</span></div>${lignes.join('')}</div>`;
+}
+function blocLiens() {
+  const apps = S.quoi === 'tous' ? ['scolaris', 'fixpro'] : [S.quoi];
+  const base = { scolaris: 'https://scolarisafrique.com/?src=', fixpro: 'https://fixproguinee.com/?src=' };
+  return `<div class="card"><div class="ct"><h3>Tes liens à partager</h3></div><div class="sous" style="margin:-8px 0 10px">Mets le bon lien sur chaque réseau. Sans lui, TikTok est souvent compté « Direct ».</div>
+  ${apps.map(a => `<div style="font-size:12px;font-weight:700;margin:12px 0 2px;color:var(--m)">${a === 'scolaris' ? 'SCOLARIS' : 'FIXPRO'}</div>${['tiktok', 'facebook', 'whatsapp'].map(k => `<div style="display:flex;align-items:center;gap:10px;padding:7px 0">${B(k, 26)}<span style="flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${base[a].slice(8)}${k}</span><button class="btn" data-act="mk-copier" data-t="${base[a]}${k}">Copier</button></div>`).join('')}`).join('')}</div>`;
 }
 function blocSources(X, sz) {
   const L = Object.entries(X.src).map(([k, v]) => ({ k, ...v })).sort((a, b) => (b.argent - a.argent) || (b.visites - a.visites));
@@ -478,6 +517,7 @@ function pageAccueil(X) {
   return `${filtres()}${blocSanteBandeau(X, 1)}
   <div class="g-kpi">${blocHero(X, 'Revenu total encaissé', X.total, X.payA.length ? `Panier moyen ${F(X.total / X.payA.length)} GNF` : 'Aucun vrai paiement encore')}${blocKpis(X)}</div>
   ${blocSms()}
+  <div class="g11">${blocJour(X)}${blocHisto(X)}</div>
   <div class="g21">${blocRevenus(X, 230)}${blocTaches(X, 4)}</div>
   <div class="g111">${blocVisiteurs(X, 150)}${blocSources(X, 140)}${blocApps(X)}</div>
   <div class="g11">${blocDerniers(X, 6)}<div class="col">${S.quoi !== 'fixpro' ? blocEcoles(X) : blocVilles(X)}</div></div>
@@ -492,7 +532,7 @@ function pageArgent(X) {
   <div class="g11">${blocRepartition(X, 'formule', 'Revenu par formule')}${blocRepartition(X, 'moyen', 'Moyens de paiement')}</div>
   ${blocDerniers(X, 0, 1)}`;
 }
-function pageReseaux(X) { return `${filtres()}<div class="g11">${blocSources(X, 160)}<div class="col">${blocConseil(X)}${blocVitrine(X)}${blocTaches(X).includes('Suivi des réseaux') ? '' : ''}</div></div>${blocReseauxTable(X)}${blocVisiteurs(X, 160)}`; }
+function pageReseaux(X) { return `${filtres()}<div class="g11">${blocJour(X)}${blocHisto(X)}</div>${blocLiens()}<div class="g11">${blocSources(X, 160)}<div class="col">${blocConseil(X)}${blocVitrine(X)}${blocTaches(X).includes('Suivi des réseaux') ? '' : ''}</div></div>${blocReseauxTable(X)}${blocVisiteurs(X, 160)}`; }
 function pageActivite(X) { return `${filtres()}<div class="g11"><div class="col">${blocTaches(X)}${blocRelancer(X)}</div>${blocActivite(X)}</div>`; }
 function pageReglages(X) {
   const fx = X.fx.maj_le ? D(X.fx.maj_le) : null, C = couts(X), H = santeX(X), fo = X.sc.fondatrices;
@@ -705,9 +745,10 @@ function animer() {
 
 /* ---------- événements ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-quoi],[data-per],[data-act]'); if (!b) return;
+  const b = e.target.closest('[data-quoi],[data-per],[data-jour],[data-act]'); if (!b) return;
   if (b.dataset.quoi) { S.quoi = b.dataset.quoi; store('pilotage_vue', { quoi: S.quoi, per: S.per }); rendre(); }
   else if (b.dataset.per) { S.per = b.dataset.per; store('pilotage_vue', { quoi: S.quoi, per: S.per }); rendre(); }
+  else if (b.dataset.jour) { S.jour = b.dataset.jour; rendre(); }
   else if (b.dataset.act === 'maj') charger();
   else if (b.dataset.act === 'ping') pinger();
   else if (b.dataset.act === 'frais') { if (b.tagName === 'A') { e.preventDefault(); location.hash = 'argent'; } S.editFrais = true; S.fraisBrouillon = null; S.reglBrouillon = null; S.fraisErr = ''; rendre(); }

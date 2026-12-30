@@ -23,6 +23,7 @@ import { prechargerTout } from './precharge';
 import { Bonnet, CarteFetes, DecoFetes, FenetreFetes, estFetes } from './noel';
 import { Formation } from './formation';
 import { Conseiller } from './conseiller';
+import { BarreMagique } from './recherche';
 
 const STAFF = ['directeur', 'comptable', 'caissier', 'secretaire'];
 // Dernier champ : nouveauté (point bleu dans le menu). Les groupes de NOUVEAUX ont le badge « Nouveau ».
@@ -57,20 +58,58 @@ const MENU: [string, string, any, string[]?, string?, any?, string?, boolean?][]
   ['/abonnement', 'Abonnement', HiOutlineCheckBadge, ['fondateur'], undefined, HiCheckBadge, 'Administration'],
   ['/parametres', 'Paramètres', HiOutlineCog6Tooth, undefined, undefined, HiCog6Tooth, 'Administration'],
 ];
+
+// Nouveau menu : 7 espaces au lieu de 27 onglets. Chaque espace garde ses pages, affichées en onglets en haut de la page.
+type Onglet = [string, string, string[]?, string?];
+type EspaceM = { cle: string; t: string; I: any; J: any; onglets: Onglet[]; badge?: string };
+const ESPACES: EspaceM[] = [
+  { cle: 'accueil', t: 'Accueil', I: HiOutlineSquares2X2, J: HiSquares2X2, onglets: [['/tableau', 'Accueil']] },
+  { cle: 'scola', t: 'Scola, votre IA', I: HiOutlineSparkles, J: HiSparkles, onglets: [['/conseiller', 'Scola', ['fondateur', 'directeur', 'comptable']]] },
+  { cle: 'eleves', t: 'Élèves', I: HiOutlineAcademicCap, J: HiAcademicCap, onglets: [['/eleves', 'Liste'], ['/inscriptions', 'Inscrire', ['directeur', 'secretaire']], ['/reinscriptions', 'Réinscrire', ['directeur', 'secretaire']], ['/classes', 'Classes'], ['/photos', 'Photos'], ['/cartes', 'Cartes']] },
+  { cle: 'argent', t: 'Argent', I: HiOutlineBanknotes, J: HiBanknotes, badge: 'attente', onglets: [['/paiements', 'Paiements', STAFF, 'attente'], ['/relances', 'Retards', ['directeur', 'comptable', 'caissier'], 'retard'], ['/depenses', 'Dépenses', ['directeur', 'comptable', 'caissier']], ['/frais', 'Frais', ['directeur', 'comptable', 'caissier']], ['/rapports', 'Rapports', ['directeur', 'comptable']]] },
+  { cle: 'notes', t: 'Notes & bulletins', I: HiOutlinePencilSquare, J: HiPencilSquare, onglets: [['/notes', 'Notes du mois', ['directeur', 'secretaire']], ['/bulletins', 'Bulletins', ['directeur', 'secretaire']], ['/satisfecits', 'Satisfecits', ['directeur', 'secretaire']]] },
+  { cle: 'personnel', t: 'Personnel', I: HiOutlineBriefcase, J: HiBriefcase, onglets: [['/personnel', 'Fiches'], ['/organigramme', 'Organigramme'], ['/paie', 'Paie', ['directeur', 'comptable']]] },
+  { cle: 'reglages', t: 'Réglages', I: HiOutlineCog6Tooth, J: HiCog6Tooth, onglets: [['/parametres', 'Paramètres'], ['/equipe', 'Accès', ['fondateur']], ['/activite', 'Qui a fait quoi', ['fondateur']], ['/abonnement', 'Abonnement', ['fondateur']], ['/importation', 'Importer', ['directeur', 'secretaire']], ['/formation', 'Formation', STAFF]] },
+];
+const ongletsVus = (e: EspaceM, can: any) => e.onglets.filter((o) => !o[2] || can(...o[2]));
+const espaceDe = (chemin: string) => ESPACES.find((e) => e.onglets.some((o) => chemin === o[0] || chemin.startsWith(o[0] + '/'))) || ESPACES[0];
+
+// Onglets de l'espace, en haut de la page (glissables sur téléphone).
+function SousOnglets({ chemin, can, nd }: any) {
+  const e = espaceDe(chemin); const l = ongletsVus(e, can);
+  if (l.length < 2 || /^\/paiements\/nouveau/.test(chemin)) return null;
+  return <nav className="sous-o" aria-label={e.t}>{l.map(([to, t, , cle]) => { const on = chemin === to || chemin.startsWith(to + '/'); return <Lien key={to} to={to} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}>{t}{cle && nd[cle] > 0 && <em>{nd[cle] > 99 ? '99+' : nd[cle]}</em>}</Lien>; })}</nav>;
+}
+
+// Bouton + : les gestes de tous les jours, en un geste.
+function ActionsRapides({ fermer, can }: any) {
+  const l = [
+    can(...STAFF) && ['/paiements/nouveau', 'Encaisser un paiement', 'Le reçu part au parent sur WhatsApp', HiBanknotes, 'vert'],
+    can('directeur', 'secretaire') && ['/inscriptions', 'Inscrire un élève', 'Nouvel élève ou réinscription', HiUserPlus, 'bleu'],
+    can('directeur', 'comptable', 'caissier') && ['/depenses', 'Ajouter une dépense', 'Achat, salaire, facture…', HiWallet, 'orange'],
+    can('directeur', 'secretaire') && ['/notes', 'Saisir des notes', 'Notes du mois par classe', HiPencilSquare, 'violet'],
+    can('fondateur', 'directeur', 'comptable') && ['/conseiller', 'Demander à Scola', 'Votre IA répond avec vos chiffres', HiSparkles, 'ia'],
+  ].filter(Boolean) as any[];
+  return <div className="ar-fond" onClick={fermer}><div className="ar" role="dialog" aria-label="Que voulez-vous faire ?" onClick={(e) => e.stopPropagation()}>
+    <i className="ar-poignee" /><h2>Que voulez-vous faire ?</h2>
+    {l.map(([to, t, s, I, ton]) => <Lien key={to} to={to} className="ar-l" onClick={fermer}><span className={`ar-i ${ton}`}><I aria-hidden="true" /></span><div><b>{t}</b><small>{s}</small></div></Lien>)}
+  </div></div>;
+}
 const ROLES: any = { fondateur: 'Fondateur', directeur: 'Directeur', comptable: 'Comptable', caissier: 'Caissier', secretaire: 'Secrétaire', enseignant: 'Enseignant' };
 
-function BarreBas({ chemin, can, role, ouvrir }: any) {
+function BarreBas({ chemin, can, role, ouvrir, plus }: any) {
   const fin = can(...STAFF);
-  const it = (to: string, t: string, I: any, J: any) => { const on = chemin.startsWith(to); const K = on ? J : I; return <Lien to={to} className={on ? 'on' : ''}><K aria-hidden="true" /><span>{t}</span></Lien>; };
+  const it = (to: string, t: string, I: any, J: any, on = chemin.startsWith(to)) => { const K = on ? J : I; return <Lien to={to} className={on ? 'on' : ''}><K aria-hidden="true" /><span>{t}</span></Lien>; };
   // Un enseignant ne voit que son espace.
   if (role === 'enseignant') return <nav className="barre-bas" style={{ gridTemplateColumns: 'repeat(4,minmax(0,1fr))' }} aria-label="Navigation principale">{it('/tableau', 'Accueil', HiOutlineSquares2X2, HiSquares2X2)}{it('/ma-classe', 'Ma classe', HiOutlineUserGroup, HiUserGroup)}{it('/ma-carte', 'Ma carte', HiOutlineIdentification, HiIdentification)}<button type="button" onClick={ouvrir}><HiOutlineBars3 aria-hidden="true" /><span>Menu</span></button></nav>;
+  const e = espaceDe(chemin).cle;
   return (
     <nav className="barre-bas" aria-label="Navigation principale">
-      {it('/tableau', 'Accueil', HiOutlineSquares2X2, HiSquares2X2)}
-      {it('/eleves', 'Élèves', HiOutlineAcademicCap, HiAcademicCap)}
-      {role === 'fondateur' ? it('/rapports', 'Rapports', HiOutlineChartPie, HiChartPie) : fin ? <Lien to="/paiements/nouveau" className="fab" aria-label="Enregistrer un paiement"><HiPlus aria-hidden="true" /></Lien> : it('/classes', 'Classes', HiOutlineUserGroup, HiUserGroup)}
-      {fin ? it('/paiements', 'Paiements', HiOutlineBanknotes, HiBanknotes) : it('/parametres', 'Paramètres', HiOutlineCog6Tooth, HiCog6Tooth)}
-      <button type="button" onClick={ouvrir}><HiOutlineBars3 aria-hidden="true" /><span>Menu</span></button>
+      {it('/tableau', 'Accueil', HiOutlineSquares2X2, HiSquares2X2, e === 'accueil')}
+      {it('/eleves', 'Élèves', HiOutlineAcademicCap, HiAcademicCap, e === 'eleves')}
+      <button type="button" className="fab" onClick={plus} aria-label="Que voulez-vous faire ?"><HiPlus aria-hidden="true" /></button>
+      {fin ? it('/paiements', 'Argent', HiOutlineBanknotes, HiBanknotes, e === 'argent') : it('/notes', 'Notes', HiOutlinePencilSquare, HiPencilSquare, e === 'notes')}
+      <button type="button" onClick={ouvrir} className={['personnel', 'reglages', 'notes', 'scola'].includes(e) && fin ? 'on' : ''}><HiOutlineBars3 aria-hidden="true" /><span>Menu</span></button>
     </nav>
   );
 }
@@ -88,11 +127,12 @@ function BandeauReseau() {
 
 function Coque({ m, annees, recharger, abo }: any) {
   const [ouvert, setO] = useState(false);
+  const [plus, setPlus] = useState(false);
   const [chemin, setC] = useState(location.pathname);
   const [anneeId, setA] = useState<string>(() => { try { return localStorage.getItem('scolaris_annee') || ''; } catch { return ''; } });
   const [zoneBandeau, setZB] = useState<HTMLDivElement | null>(null);
   const [zoneFiltres, setZF] = useState<HTMLDivElement | null>(null);
-  useEffect(() => { const f = () => { setC(location.pathname); setO(false); }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
+  useEffect(() => { const f = () => { setC(location.pathname); setO(false); setPlus(false); }; addEventListener('popstate', f); return () => removeEventListener('popstate', f); }, []);
   const annee = annees.find((a: any) => a.id === anneeId) || annees.find((a: any) => a.statut === 'active') || annees[0];
   const role = m.role;
   const can = (...r: string[]) => role === 'fondateur' || r.includes(role);
@@ -171,7 +211,8 @@ function Coque({ m, annees, recharger, abo }: any) {
         {ouvert && <div className="voile" onClick={() => setO(false)} />}
         <aside className={ouvert ? 'menu ouvert' : 'menu'}>
           <Lien to="/tableau" className="marque"><Bonnet /><img src="/img/icone.png" alt="" /><Mot taille={26} /></Lien>
-          <nav aria-label="Menu">{MENU.filter((x) => role === 'enseignant' ? ESP_ENS.includes(x[0]) : !ESP_ENS.slice(1).includes(x[0]) && (!x[3] || can(...x[3]))).map(([to, t, I, , cle, J, grp, nv], i, l) => { const on = chemin.startsWith(to); const K = on ? J || I : I; return <Fragment key={to}>{grp && grp !== l[i - 1]?.[6] && <small className="menu-g">{grp}{NOUVEAUX.includes(grp) && <b className="nouveau">Nouveau</b>}</small>}<Lien to={to} className={on ? 'actif' : ''}><span className="mi"><K aria-hidden="true" /></span><span>{role === 'enseignant' && to === '/tableau' ? 'Accueil' : t}</span>{cle && nd[cle] > 0 && <em>{nd[cle] > 999 ? '999+' : nd[cle]}</em>}{nv && !(cle && nd[cle] > 0) && <i className="pt-nv" aria-label="Nouveau" />}</Lien></Fragment>; })}</nav>
+          <nav aria-label="Menu">{role === 'enseignant' ? MENU.filter((x) => ESP_ENS.includes(x[0])).map(([to, t, I, , , J]) => { const on = chemin.startsWith(to); const K = on ? J || I : I; return <Lien key={to} to={to} className={on ? 'actif' : ''}><span className="mi"><K aria-hidden="true" /></span><span>{to === '/tableau' ? 'Accueil' : t}</span></Lien>; })
+            : ESPACES.map((e) => { const l = ongletsVus(e, can); if (!l.length) return null; const on = espaceDe(chemin).cle === e.cle; const K = on ? e.J : e.I; const n = e.badge ? nd[e.badge] : 0; return <Lien key={e.cle} to={l[0][0]} className={`${on ? 'actif' : ''}${e.cle === 'scola' ? ' m-ia' : ''}`}><span className="mi"><K aria-hidden="true" /></span><span>{e.t}</span>{n > 0 && <em>{n > 999 ? '999+' : n}</em>}</Lien>; })}</nav>
           <AideMenu /><div className="profil"><span className="av">{init}</span><div><b>{nom}</b><small>{ROLES[role]}</small></div><button onClick={auth.deconnexion} aria-label="Se déconnecter" title="Se déconnecter"><PiSignOutDuotone aria-hidden="true" /></button></div>
         </aside>
         <div className="corps">
@@ -180,16 +221,16 @@ function Coque({ m, annees, recharger, abo }: any) {
           <header className="haut">
             <span className="logo-tel-w"><img className="logo-tel" src="/img/icone.png" alt="" /><Bonnet petit /></span>
             <div className="ecole"><HiOutlineBuildingOffice2 aria-hidden="true" /><span className="ecole-mq">Scolaris</span><b>{etab.nom}</b></div>
-            <div className="esp" />
+            <div className="esp" />{role !== 'enseignant' && <div className="bm-haut"><BarreMagique /></div>}
             <SelAnnee className="bureau" />
             <div className="zone-filtres" ref={setZF} />
             <AideMenu haut /><Lien to={can('directeur', 'comptable', 'caissier') ? '/relances' : '/paiements'} className="cloche" aria-label="Notifications"><HiOutlineBell aria-hidden="true" />{nd.attente > 0 && <i>{nd.attente > 99 ? '99+' : nd.attente}</i>}</Lien>
           </header>
           <BandeauReseau />
-          <div className="zone-bandeau" ref={setZB} />
+          {role !== 'enseignant' && <SousOnglets chemin={chemin} can={can} nd={nd} />}<div className="zone-bandeau" ref={setZB} />
           <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{accueilFetes && <CarteFetes />}{page}</main>{accueilFetes && !activer && <FenetreFetes eid={eid} ecole={etab.nom} />}{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />{activer && <FenetreActivation fermer={() => setActiver(false)} />}
         </div>
-        <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} />
+        <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} plus={() => setPlus(true)} />{plus && <ActionsRapides fermer={() => setPlus(false)} can={can} />}
       </div>
     </Ctx.Provider>
   );

@@ -1,17 +1,16 @@
-import { CarteFormation } from './formation';
-import { AideMenu } from './abonnement';
+import { BarreMagique } from './recherche';
+import { PiPlayCircleFill } from 'react-icons/pi';
 import { PiFileArrowUpDuotone, PiLightbulbDuotone, PiCopyDuotone, PiPhoneSlashDuotone, PiChartLineUpDuotone, PiChalkboardDuotone, PiSparkleFill, PiCheckCircleDuotone, PiChecksBold } from 'react-icons/pi';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { PiArrowsLeftRightBold, PiBooksDuotone, PiBusDuotone, PiFilePdfDuotone, PiFileXlsDuotone, PiHouseLineDuotone, PiLightningDuotone, PiUsersThreeDuotone, PiBankDuotone, PiCalendarCheckDuotone, PiCalendarDotsFill, PiChartBarFill, PiCheckBold, PiMagnifyingGlassBold, PiMoneyDuotone, PiPaperclipDuotone, PiPlusBold, PiReceiptDuotone, PiShieldCheckDuotone, PiCheckCircleFill, PiCircleHalfFill, PiClockCountdownFill, PiCoinsDuotone, PiHandCoinsDuotone, PiHourglassMediumDuotone, PiMoneyWavyDuotone, PiPiggyBankDuotone, PiShoppingCartDuotone, PiStudentDuotone, PiTrendUpBold, PiUserPlusDuotone, PiWalletDuotone, PiWarningCircleFill, PiWarningDuotone, PiXCircleFill } from 'react-icons/pi';
-import { CarteConseiller } from './conseiller';
 import { db, envoyerAttente, horsLigne, lireAttente, mettreEnAttente, retirerAttente, surReseau } from './api';
 import { Anneau, Barres, Cumul, Jauge, Segments } from './charts';
 import { fichesAVerifier, prevision, auj, dateFr, entier, gnf, grouperClasses, heure, moisAnnee, nb, parMois, telechargerExcel, dv } from './lib';
 import { EtatPaiement } from './gestion';
 import { DemandeAvis } from './avis';
 import { CarteParrainage, RattacherParrain } from './parrainage';
-import { ADecider, BlocCompta, Bonjour, TableauCaissier, TableauSecretaire } from './espaces';
+import { BlocCompta, Bonjour, TableauCaissier, TableauSecretaire } from './espaces';
 import { Avatar, Bandeau, Champ, Erreur, Etat, Gnf, Lien, Modale, Montant, OptClasses, Pastille, SelAnnee, Titre, Tuile, Vague, Verre, Vide, naviguer, useApp, useEnvoi, useQ } from './ui';
 
 const STAFF = ['directeur', 'comptable', 'caissier', 'secretaire'];
@@ -93,7 +92,7 @@ function TableauFinance() {
             <span className="hero-lab">{titreLab}</span>
             <div className="hero-val"><b>{nb(vueJour ? jour : encaisse)}</b><small>{dv()}</small></div>
             {vueJour ? <span className="hero-sur">{nb(duJour.length)} paiement{duJour.length > 1 ? 's' : ''} reçu{duJour.length > 1 ? 's' : ''} aujourd'hui</span> : objectif > 0 ? <span className="hero-sur">sur {gnf(objectif)}</span> : fin && frais > 0 && !per && <span className="hero-sur">sur {gnf(frais)} attendus</span>}
-            {pct !== null && objectif > 0 && !vueJour && <div className="hero-etat"><span className={bonne ? 'chip-v' : 'chip-a'}>{bonne ? <PiTrendUpBold aria-hidden="true" /> : <PiWarningCircleFill aria-hidden="true" />}{bonne ? 'Objectif en bonne voie' : 'Objectif à surveiller'}</span><span className="hero-note">{bonne ? 'En avance' : 'En retard'} de {gnf(Math.abs(ecart))} sur le rythme prévu</span></div>}
+            {pct !== null && objectif > 0 && !vueJour && tot > 0 && <div className="hero-etat"><span className={bonne ? 'chip-v' : 'chip-a'}>{bonne ? <PiTrendUpBold aria-hidden="true" /> : <PiWarningCircleFill aria-hidden="true" />}{bonne ? 'Objectif en bonne voie' : 'Objectif à surveiller'}</span><span className="hero-note">{bonne ? 'En avance' : 'En retard'} de {gnf(Math.abs(ecart))} sur le rythme prévu</span></div>}
             {!objectif && can('directeur') && <Lien to="/parametres" className="chip-l"><PiCalendarDotsFill aria-hidden="true" />Définir l'objectif annuel</Lien>}
           </div>
           {pct !== null && <Jauge p={pct}><b>{pct === 0 && encaisse > 0 ? '< 1' : pct} %</b><small>{objectif ? "de l'objectif" : 'des frais'}</small></Jauge>}
@@ -107,7 +106,11 @@ function TableauFinance() {
         </div>}
       </section></Bandeau>
       <RattacherParrain />
+      {fin && <div className="bm-tel"><BarreMagique grande /></div>}
       {!fin ? <section className="carte"><h2>Votre établissement</h2><p className="note">{nb(tot)} élèves inscrits, {nb(d.t.classes)} classes et {nb(d.t.enseignants)} enseignants.</p></section> : <>
+        {(tot === 0 || frais === 0) && can('directeur', 'secretaire', 'comptable') && <Demarrage eleves={tot} classes={d.cls.length} frais={frais} />}
+        {!fond && <BlocCompta />}
+        {tot > 0 && <AFaire fond={fond} retard={retard} echu={echu} sit={d.sit} pay={d.pay} resp={d.resp} nais={d.nais} cls={d.cls} encaisse={encaisse} frais={frais} conseils={can('directeur', 'comptable') && !classe && !per} />}
         <div className="kpis">
           <div className="kpi"><div><Tuile i={PiStudentDuotone} ton="bleu" t={34} /><span>Élèves inscrits</span></div><span className="gnf"><b>{nb(tot)}</b></span></div>
           {fond ? <div className="kpi"><div><Tuile i={PiHourglassMediumDuotone} ton="rouge" t={34} /><span>Reste à encaisser</span></div><span className="rg"><Gnf n={reste} /></span></div>
@@ -117,12 +120,6 @@ function TableauFinance() {
           {fond ? <div className="kpi"><div><Tuile i={PiShoppingCartDuotone} ton="orange" t={34} /><span>Dépenses du mois</span></div><Gnf n={depMois} /></div>
             : <div className="kpi"><div><Tuile i={PiWalletDuotone} ton="violet" t={34} /><span>Argent en caisse</span></div><Gnf n={d.t.tresorerie} /></div>}
         </div>
-        <DemandeAvis />
-        {can('fondateur', 'directeur', 'comptable') && <CarteConseiller />}
-        <CarteParrainage />
-        {fond && <CarteFormation />}
-        {fond ? <ADecider retard={retard} echu={echu} sit={d.sit} cls={d.cls} /> : <BlocCompta />}
-        {can('directeur', 'comptable') && !classe && !per && <Conseils sit={d.sit} pay={d.pay} resp={d.resp} nais={d.nais} cls={d.cls} encaisse={encaisse} frais={frais} />}
         <div className="rang">
           <section className="carte c-large"><div className="tete-carte"><h2>Encaissements cumulés</h2>{objectif > 0 && <div className="legende"><span><i className="trait" />Encaissé</span><span><i className="pts" />Rythme prévu</span></div>}</div>
             {reel.length ? <Cumul labels={mois.map((m) => m.label)} reel={reel} objectif={objectif} /> : <Vide t="L'année scolaire n'a pas encore commencé." />}</section>
@@ -133,15 +130,7 @@ function TableauFinance() {
               <li><PiCircleHalfFill className="c-orange" aria-hidden="true" />Paiement partiel<b className="orange">{nb(partiels)}</b><small>{pc(partiels)} %</small></li>
               <li><PiXCircleFill className="c-rouge" aria-hidden="true" />Sans paiement<b className="rouge">{nb(rien)}</b><small>{pc(rien)} %</small></li>
             </ul>
-            {tot === 0 ? <div className="action bleu"><PiStudentDuotone aria-hidden="true" /><div><b>Commencez ici</b><small>Créez vos classes puis vos élèves.</small></div><Lien to="/classes" className="btn plein mini">Créer</Lien></div>
-              : retard > 0 ? <div className="action"><PiClockCountdownFill aria-hidden="true" /><div><b>{nb(retard)} élève{retard > 1 ? 's' : ''} en retard</b><small>{gnf(echu)} d'impayés échus</small></div><Lien to="/relances" className="btn plein mini">Relancer</Lien></div>
-                : <div className="action vert"><PiCheckCircleFill aria-hidden="true" /><div><b>Tout se passe bien !</b><small>Aucun impayé échu.</small></div></div>}
           </section>
-        </div>
-        <div className="minis">
-          <div className="carte mini-c"><Tuile i={PiWarningDuotone} ton="rouge" t={44} /><div><span>Impayés échus</span><Gnf n={echu} /></div></div>
-          <div className="carte mini-c"><Tuile i={PiHandCoinsDuotone} ton="bleu" t={44} /><div><span>Avances</span><Gnf n={avances} /></div></div>
-          {can('directeur', 'comptable', 'caissier') && <div className="carte mini-c"><Tuile i={PiShoppingCartDuotone} ton="orange" t={44} /><div><span>Dépenses</span><Gnf n={d.t.depenses_payees} /></div></div>}
         </div>
         <div className="rang">
           <section className="carte c-large"><div className="tete-carte"><h2>Activités récentes</h2><Lien to="/paiements" className="voir">Voir tout</Lien></div>
@@ -150,16 +139,24 @@ function TableauFinance() {
             {d.st.length === 0 ? <p className="note">Définissez les frais de vos classes pour voir ce classement.</p> : <ul className="rangs">{d.st.map((c: any) => { const t = Math.round(c.taux_recouvrement); return <li key={c.classe_id}><b>{c.nom}</b><div className="barre-p"><i style={{ width: `${t}%` }} /></div><span>{t} %</span></li>; })}</ul>}
           </section>
         </div>
-        <AideMenu carte />
+        <DemandeAvis />
+        <CarteParrainage />
       </>}
     </>;
   }}</Etat></>;
 }
 
 // Conseils de Scolaris : ce qu'il faut faire en priorité, calculé à partir des chiffres de l'école.
-function Conseils({ sit, pay, resp, nais, cls, encaisse, frais }: any) {
+function AFaire({ fond, retard, echu, sit, pay, resp, nais, cls, encaisse, frais, conseils }: any) {
   const { annee, annees, can } = useApp();
+  const q = useQ(async () => fond ? Promise.all([db.get(`paiements?annee_scolaire_id=eq.${annee.id}&statut=eq.en_attente&select=montant`), db.get(`depenses?annee_scolaire_id=eq.${annee.id}&statut=eq.soumise&select=montant`)]) : [[], []], [annee.id, fond]);
+  const [pAtt, dAtt]: any = q.data || [[], []];
+  const som = (x: any[]) => x.reduce((a, y) => a + Number(y.montant || 0), 0);
   const l: any[] = [];
+  if (pAtt.length) l.push({ n: pAtt.length, I: PiMoneyWavyDuotone, ton: 'orange', t: `${nb(pAtt.length)} paiement${pAtt.length > 1 ? 's' : ''} à valider`, s: `${gnf(som(pAtt))} déclarés, pas encore comptés`, to: '/paiements', b: 'Valider', plein: true });
+  if (fond && retard > 0) l.push({ n: retard, I: PiClockCountdownFill, ton: 'rouge', t: `${nb(retard)} élève${retard > 1 ? 's' : ''} en retard de paiement`, s: `${gnf(echu)} d'impayés échus`, to: '/relances', b: 'Relancer', plein: !pAtt.length });
+  if (dAtt.length) l.push({ n: dAtt.length, I: PiShoppingCartDuotone, ton: 'violet', t: `${nb(dAtt.length)} dépense${dAtt.length > 1 ? 's' : ''} à autoriser`, s: gnf(som(dAtt)), to: '/depenses', b: 'Voir' });
+  if (conseils) {
   if (can('directeur') && annee.statut === 'active') {
     const prep = annees.find((a: any) => a.statut === 'preparation' && a.date_debut > annee.date_debut);
     const jours = (dt: string) => Math.round((new Date(dt + 'T00:00:00').getTime() - new Date(auj() + 'T00:00:00').getTime()) / 864e5);
@@ -169,7 +166,7 @@ function Conseils({ sit, pay, resp, nais, cls, encaisse, frais }: any) {
   if (frais > 0 && annee.date_fin > auj()) {
     const p = prevision(pay, encaisse, frais, annee.date_fin);
     if (p.r30 > 0) l.push({ I: PiChartLineUpDuotone, ton: p.pct >= 90 ? 'vert' : 'bleu', t: `Prévision au ${dateFr(p.fin)} : ${gnf(p.proj)} encaissés`, s: `Soit ${p.pct} % des frais, si le rythme des 30 derniers jours continue (${gnf(p.r30)} par mois)`, to: '/rapports', b: 'Détail' });
-    else if (encaisse < frais) l.push({ I: PiChartLineUpDuotone, ton: 'rouge', t: 'Aucun paiement depuis 30 jours', s: `${gnf(frais - encaisse)} restent à encaisser. Relancez les parents`, to: '/relances', b: 'Relancer' });
+    else if (encaisse < frais) l.push({ I: PiChartLineUpDuotone, ton: 'rouge', t: 'Aucun paiement depuis 30 jours', s: `${gnf(frais - encaisse)} restent à encaisser`, to: fond && retard > 0 ? '/rapports' : '/relances', b: fond && retard > 0 ? 'Détail' : 'Relancer' });
   }
   const nomCl = Object.fromEntries(cls.map((c: any) => [c.id, c.nom])); const parCl = new Map<string, [number, number]>();
   for (const x of sit) { if (!(Number(x.facture_net) > 0)) continue; const g = parCl.get(x.classe_id) || [0, 0]; g[0] += Number(x.facture_net); g[1] += Number(x.regle || 0); parCl.set(x.classe_id, g); }
@@ -182,9 +179,24 @@ function Conseils({ sit, pay, resp, nais, cls, encaisse, frais }: any) {
     if (v.doublons.length) l.push({ I: PiCopyDuotone, ton: 'violet', t: `${nb(v.doublons.length)} élève${v.doublons.length > 1 ? 's' : ''} peut-être saisi${v.doublons.length > 1 ? 's' : ''} deux fois`, s: 'Même nom et même parent : vérifiez pour ne pas facturer deux fois', to: '/eleves?verif=1', b: 'Vérifier' });
     if (v.sansTel.length) l.push({ I: PiPhoneSlashDuotone, ton: 'orange', t: `${nb(v.sansTel.length)} élève${v.sansTel.length > 1 ? 's' : ''} sans téléphone du parent`, s: 'Impossible de les relancer ni d’envoyer le reçu', to: '/eleves?verif=1', b: 'Compléter' });
   }
-  return <section className="carte conseils"><div className="tete-carte"><h2><PiSparkleFill aria-hidden="true" />Conseils de Scolaris</h2></div>
+  }
+  return <section className="carte conseils afaire"><div className="tete-carte"><h2>À faire aujourd'hui</h2>{l.length > 0 && <span className="af-n">{l.length > 5 ? 5 : l.length}</span>}</div>
     {l.length === 0 ? <div className="action vert"><PiCheckCircleDuotone aria-hidden="true" /><div><b>Tout est en ordre</b><small>Aucune action urgente aujourd'hui.</small></div></div>
-      : <ul className="activites cons">{l.slice(0, 5).map((x, i) => <li key={i}><Tuile i={x.I} ton={x.ton} t={40} /><div><b>{x.t}</b><small>{x.s}</small></div><Lien to={x.to} className="btn-doux">{x.b}</Lien></li>)}</ul>}
+      : <ul className="activites cons">{l.slice(0, 5).map((x, i) => <li key={i}><Tuile i={x.I} ton={x.ton} t={40} /><div><b>{x.t}</b><small>{x.s}</small></div><Lien to={x.to} className={x.plein ? 'btn plein mini' : 'btn-doux'}>{x.b}</Lien></li>)}</ul>}
+  </section>;
+}
+
+// Nouvelle école : les 3 étapes pour démarrer, cochées au fur et à mesure.
+function Demarrage({ eleves, classes, frais }: any) {
+  const et = [
+    { ok: classes > 0, t: 'Créez vos classes', s: 'CP1, CE1, 7e Année… comme dans votre école', to: '/classes', b: 'Créer' },
+    { ok: frais > 0, t: 'Fixez les frais de chaque classe', s: 'Inscription, scolarité, tranches et dates', to: '/frais', b: 'Fixer' },
+    { ok: eleves > 0, t: 'Ajoutez vos élèves', s: 'Un par un, ou toute la liste Excel d’un coup', to: eleves ? '/eleves' : '/importation', b: 'Ajouter' },
+  ];
+  const fait = et.filter((x) => x.ok).length; const suiv = et.findIndex((x) => !x.ok);
+  return <section className="carte demarrage"><div className="dm-tete"><div><span className="dm-sur">Démarrage guidé</span><h2>Votre école prête en 3 étapes</h2><p>Comptez environ 10 minutes. Scolaris calcule tout le reste.</p></div><div className="dm-rond" style={{ ['--p' as any]: `${Math.round((fait / 3) * 100)}%` }}><b>{fait}/3</b></div></div>
+    <ol className="dm-l">{et.map((x, i) => <li key={x.t} className={x.ok ? 'ok' : i === suiv ? 'suiv' : ''}><span className="dm-n">{x.ok ? <PiCheckBold aria-hidden="true" /> : i + 1}</span><div><b>{x.t}</b><small>{x.s}</small></div>{!x.ok && <Lien to={x.to} className={i === suiv ? 'btn plein mini' : 'btn-doux'}>{x.b}</Lien>}</li>)}</ol>
+    <Lien to="/formation" className="dm-video"><PiPlayCircleFill aria-hidden="true" />Voir comment faire en vidéo (3 min)</Lien>
   </section>;
 }
 

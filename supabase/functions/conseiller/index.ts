@@ -135,7 +135,7 @@ ${donnees}`;
 
     const hist = Array.isArray(b?.historique) ? b.historique.slice(-6) : [];
     const contents = [...hist.filter((m: any) => m && (m.role === 'user' || m.role === 'model')).map((m: any) => ({ role: m.role, parts: [{ text: String(m.texte ?? '').slice(0, 1500) }] })), { role: 'user', parts: [{ text: question }] }];
-    const corps = JSON.stringify({ systemInstruction: { parts: [{ text: consigne }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 1400 } });
+    const corps = JSON.stringify({ systemInstruction: { parts: [{ text: consigne }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 4096 } });
     let r: Response | null = null;
     for (const m of MODELES) {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CLE }, body: corps });

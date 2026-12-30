@@ -1,8 +1,8 @@
-// Thème des fêtes : affiché tout seul du 1er décembre au 6 janvier (accueil décoré, bonnet sur le logo, message une fois par école).
+// Thème des fêtes : affiché tout seul du 1er au 26 décembre (retiré après Noël à la demande de Serge Christophe) (accueil décoré, bonnet sur le logo, message une fois par école).
 import { useEffect, useState } from 'react';
 
 const auj = () => new Date();
-export const estFetes = (d = auj()) => (d.getMonth() === 11) || (d.getMonth() === 0 && d.getDate() <= 6);
+export const estFetes = (d = auj()) => d.getMonth() === 11 && d.getDate() <= 26;
 export const estNouvelAn = (d = auj()) => d.getMonth() === 0 && d.getDate() <= 6;
 const saison = (d = auj()) => (d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear());
 const lire = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };

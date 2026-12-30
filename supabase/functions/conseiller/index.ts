@@ -7,8 +7,10 @@ const AN = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SR = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const CLE = Deno.env.get('GEMINI_API_KEY') ?? '';
 // Modèles essayés dans l'ordre : si Google retire un nom, le suivant prend le relais.
-// Flash d'abord (plus intelligent) ; si sa limite gratuite est atteinte, la version légère prend le relais.
-const MODELES = [Deno.env.get('GEMINI_MODEL'), 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].filter(Boolean) as string[];
+// Flash 2.5 sans réflexion d'abord (intelligent et rapide) ; s'il est lent, surchargé ou limité, la version légère prend le relais.
+const MODELES = [Deno.env.get('GEMINI_MODEL'), 'gemini-2.5-flash', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite'].filter(Boolean) as string[];
+const PAR_MODELE = 18000; // au-delà, on passe au modèle suivant
+const TOTAL = 40000; // au-delà, on répond à l'école plutôt que de la laisser attendre
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -24,7 +26,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return rep({ message: 'Méthode non autorisée' }, 405);
   const jeton = req.headers.get('Authorization') ?? '';
   if (!jeton.startsWith('Bearer ')) return rep({ message: 'Connexion requise' }, 401);
-  const h = { apikey: AN, Authorization: jeton };
+  const h = { apikey: AN, Authorization: jeton }; const t0 = Date.now();
   // lire : avec le jeton de l'appelant (règles de la base). verif : clé serveur, seulement pour vérifier ses droits.
   const lire = async (q: string) => { const r = await fetch(`${URL_}/rest/v1/${q}`, { headers: h }); if (!r.ok) throw new Error('lecture'); return await r.json(); };
   const verif = async (q: string) => { const r = await fetch(`${URL_}/rest/v1/${q}`, { headers: { apikey: SR, Authorization: `Bearer ${SR}` } }); if (!r.ok) throw new Error('lecture'); return await r.json(); };
@@ -68,6 +70,7 @@ Deno.serve(async (req: Request) => {
       essai(`notes?etablissement_id=eq.${E}&select=eleve_id,matiere_id,mois,note&limit=20000`),
       essai(`v_echeances_soldes?annee_scolaire_id=eq.${annee}&select=libelle,date_limite,net,regle,reste&limit=20000`),
     ]);
+    console.log(`conseiller : données lues en ${Date.now() - t0} ms`);
     const t = tb[0] || {};
     // Paiements par mois et par moyen.
     const parMois: Record<string, number> = {}; const parMoyen: Record<string, number> = {};
@@ -135,10 +138,14 @@ ${donnees}`;
 
     const hist = Array.isArray(b?.historique) ? b.historique.slice(-6) : [];
     const contents = [...hist.filter((m: any) => m && (m.role === 'user' || m.role === 'model')).map((m: any) => ({ role: m.role, parts: [{ text: String(m.texte ?? '').slice(0, 1500) }] })), { role: 'user', parts: [{ text: question }] }];
-    const corps = JSON.stringify({ systemInstruction: { parts: [{ text: consigne }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 4096 } });
-    let r: Response | null = null;
+    const debut = Date.now();
+    const corps = (m: string) => JSON.stringify({ systemInstruction: { parts: [{ text: consigne }] }, contents, generationConfig: { temperature: 0.4, maxOutputTokens: 2048, ...(/2\.5-flash$/.test(m) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) } });
+    let r: Response | null = null; let lent = false;
     for (const m of MODELES) {
-      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CLE }, body: corps });
+      const reste = TOTAL - (Date.now() - debut); if (reste < 4000) break;
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': CLE }, body: corps(m), signal: AbortSignal.timeout(Math.min(PAR_MODELE, reste)) });
+      } catch { console.error(`Gemini ${m} : trop lent`); r = null; lent = true; continue; }
       if (r.ok) break;
       // Limite gratuite atteinte ou modèle surchargé chez Google : on essaie le modèle suivant.
       if (r.status === 429 || r.status >= 500) { console.error(`Gemini ${m} : ${r.status}`); continue; }
@@ -146,8 +153,10 @@ ${donnees}`;
       console.error(`Gemini ${m} : ${r.status} ${err.slice(0, 300)}`);
       if (r.status === 400 && /API key|API_KEY/i.test(err)) return rep({ code: 'cle', message: "La clé Google de Scola n'est pas valide." }, 502);
       if (r.status === 401 || r.status === 403) return rep({ code: 'cle', message: "La clé Google de Scola est refusée par Google." }, 502);
-      if (r.status !== 404) break;
+      if (r.status !== 404 && r.status !== 400) break;
     }
+    console.log(`conseiller : IA ${Date.now() - debut} ms, total ${Date.now() - t0} ms, ${r?.status ?? 'aucune réponse'}`);
+    if (!r && lent) return rep({ code: 'limite', message: 'Scola est très demandé en ce moment. Réessayez dans une minute.' }, 429);
     if (!r) return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 502);
     if (r.status === 429 || r.status >= 500) return rep({ code: 'limite', message: 'Scola est très demandé en ce moment. Réessayez dans une minute.' }, 429);
     if (!r.ok) return rep({ message: "Le conseiller n'a pas pu répondre. Réessayez." }, 502);

@@ -230,7 +230,7 @@ function Coque({ m, annees, recharger, abo }: any) {
           {role !== 'enseignant' && <SousOnglets chemin={chemin} can={can} nd={nd} />}<div className="zone-bandeau" ref={setZB} />
           <main className="feuille"><BandeauAbonnement cache={chemin.startsWith('/abonnement')} accueil={chemin.startsWith('/tableau')} />{accueilFetes && <CarteFetes />}{page}</main>{accueilFetes && !activer && <FenetreFetes eid={eid} ecole={etab.nom} />}{supportFlottant && <BoutonSupport />}<AlerteFinAbonnement cache={chemin.startsWith('/abonnement')} />{activer && <FenetreActivation fermer={() => setActiver(false)} />}
         </div>
-        <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} plus={() => setPlus(true)} />{plus && <ActionsRapides fermer={() => setPlus(false)} can={can} />}
+        <BarreBas chemin={chemin} can={can} role={role} ouvrir={() => setO(true)} plus={() => setPlus(true)} />{role !== 'enseignant' && <button type="button" className={`fab-pc${plus ? ' ouvert' : ''}`} onClick={() => setPlus((x) => !x)} aria-label="Que voulez-vous faire ?"><HiPlus aria-hidden="true" /></button>}{plus && <ActionsRapides fermer={() => setPlus(false)} can={can} />}
       </div>
     </Ctx.Provider>
   );
